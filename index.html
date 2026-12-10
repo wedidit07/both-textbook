@@ -975,9 +975,9 @@
   <section id="tab-stock">
     <div class="filter-bar">
       <div class="chip-row" id="cat-chips">
-        <button class="chip active" data-cat="all">전체 (46)</button>
+        <button class="chip active" data-cat="all">전체 (106)</button>
         <button class="chip" data-cat="voc">Vocabulary (16)</button>
-        <button class="chip" data-cat="rd">Reading (12)</button>
+        <button class="chip" data-cat="rd">Reading (72)</button>
         <button class="chip" data-cat="gr">Grammar (18)</button>
       </div>
       <div class="chip-row" id="grade-chips">
@@ -1122,7 +1122,7 @@
 
 <script>
 (function () {
-  // 1. Full 46-book catalog matching the user's chart
+  // 1. Full 106-book catalog (Vocab 16 + Reading 72 + Grammar 18)
   const BOOKS = [];
 
   for (let i = 1; i <= 16; i++) {
@@ -1138,24 +1138,29 @@
     });
   }
 
-  BOOKS.push({
-    id: 'rd_b',
-    cat: 'rd',
-    catName: 'Reading',
-    grade: 'elem',
-    name: 'Reading B',
-    note: '파닉스를 막 끝낸 단계'
-  });
-  for (let i = 1; i <= 11; i++) {
-    const grade = i <= 2 ? 'elem' : i <= 8 ? 'mid' : 'high';
+  for (let minor = 1; minor <= 6; minor++) {
     BOOKS.push({
-      id: 'rd_' + String(i).padStart(2, '0'),
+      id: `rd_b_${minor}`,
       cat: 'rd',
       catName: 'Reading',
-      grade,
-      name: 'Reading Level ' + i,
-      note: grade === 'elem' ? '초등 리딩' : grade === 'mid' ? '중등 리딩' : '고등 리딩'
+      grade: 'elem',
+      name: `Reading B-${minor}`,
+      note: '초등 리딩 · B단계 (파닉스 후)'
     });
+  }
+  for (let i = 1; i <= 11; i++) {
+    const grade = i <= 2 ? 'elem' : i <= 8 ? 'mid' : 'high';
+    const baseNote = grade === 'elem' ? '초등 리딩' : grade === 'mid' ? '중등 리딩' : '고등 리딩';
+    for (let minor = 1; minor <= 6; minor++) {
+      BOOKS.push({
+        id: `rd_${String(i).padStart(2, '0')}_${minor}`,
+        cat: 'rd',
+        catName: 'Reading',
+        grade,
+        name: `Reading ${i}-${minor}`,
+        note: `${baseNote} · Level ${i}`
+      });
+    }
   }
 
   const grMap = [
@@ -1177,7 +1182,7 @@
   });
 
   const GRADE_LABEL = { elem: '초등', mid: '중등', high: '고등' };
-  const CAT_LABEL = { voc: 'Vocabulary (1등급 단어장)', rd: 'Reading (B · Level 1~11)', gr: 'Grammar (18권)' };
+  const CAT_LABEL = { voc: 'Vocabulary (16권)', rd: 'Reading (B-1~11-6 · 72권)', gr: 'Grammar (18권)' };
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
