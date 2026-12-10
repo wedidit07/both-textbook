@@ -1073,8 +1073,10 @@
         <button class="chip" data-tx="out">출고만 (-)</button>
         <button class="chip" data-tx="in">입고만 (+)</button>
       </div>
-      <div class="search-row">
-        <input type="search" id="tx-search" class="search-input" placeholder="학생 이름 또는 교재명으로 검색..." />
+      <div class="search-row" style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="search" id="tx-search" class="search-input" style="flex:1; min-width:160px;" placeholder="학생 이름 또는 교재명으로 검색..." />
+        <input type="date" id="tx-date" class="search-input" style="width:auto; min-width:140px;" aria-label="날짜 선택" />
+        <button type="button" class="chip" id="tx-date-clear" style="display:none;">전체 날짜</button>
       </div>
     </div>
     <div id="tx-list" class="tx-list"></div>
@@ -1392,6 +1394,7 @@
   let batchCat = 'all';
   let batchCart = {};
   let txFilter = 'all';
+  let txDate = '';
   let txSearch = '';
   let armedUndoKey = null;
   let armedDelReqKey = null;
@@ -1573,11 +1576,22 @@
     container.innerHTML = html;
   }
 
+  function getTxDispDate(t) {
+    const rawNote = t.note || '';
+    const m = rawNote.match(/^\[(\d{1,2}\/\d{1,2})\]\s*/);
+    if (m) return m[1];
+    const s = (t.dateStr || '').trim();
+    const dm = s.match(/^(\d{1,2}\/\d{1,2})/);
+    return dm ? dm[1] : (s || '날짜 미상');
+  }
+
   function renderHistory() {
     const container = document.getElementById('tx-list');
     const q = txSearch.trim().toLowerCase();
+    const targetDate = txDate ? formatISODate(txDate) : '';
     const txs = getAllTxs().filter((t) => {
       if (txFilter !== 'all' && t.type !== txFilter) return false;
+      if (targetDate && getTxDispDate(t) !== targetDate) return false;
       if (q) {
         const hay = `${t.bookName} ${t.person} ${t.note}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1586,34 +1600,58 @@
     });
 
     if (txs.length === 0) {
-      container.innerHTML = '<div class="empty-state">아직 입출고 내역이 없어요.</div>';
+      container.innerHTML = '<div class="empty-state">조건에 맞는 입출고 내역이 없어요.</div>';
       return;
     }
 
-    container.innerHTML = txs.map((t) => {
-      const isOut = t.type === 'out';
-      const personText = isOut ? (t.person ? `👤 ${escapeHtml(t.person)}` : '👤 학생 미입력') : `📦 ${escapeHtml(t.person || '열림프린팅')}`;
-      const rawNote = t.note || '';
-      const customDateMatch = rawNote.match(/^\[(\d{1,2}\/\d{1,2})\]\s*/);
-      const dispDate = customDateMatch ? customDateMatch[1] : (t.dateStr || '');
-      const cleanNote = customDateMatch ? rawNote.slice(customDateMatch[0].length) : rawNote;
-      const noteText = cleanNote ? ` · ${escapeHtml(cleanNote)}` : '';
-      const curStock = getStock(t.bookId);
-      const isArmed = armedUndoKey === t.key;
-      return `<div class="tx-card">
-        <div class="tx-left">
-          <div class="tx-top">
-            <span class="tx-tag ${t.type}">${isOut ? '출고' : '입고'}</span>
-            <span class="tx-book">${escapeHtml(t.bookName)}</span>
-          </div>
-          <div class="tx-meta">📅 ${escapeHtml(dispDate)} · ${personText}${noteText}</div>
-        </div>
-        <div class="tx-right">
-          <span class="cat-label" style="white-space:nowrap;">보유 ${curStock}권</span>
-          <span class="tx-qty ${t.type}">${isOut ? '-' : '+'}${t.qty}권</span>
-          <button class="btn-undo ${isArmed ? 'armed' : ''}" data-undo="${t.key}">${isArmed ? '한번더 취소' : '취소'}</button>
-        </div>
+    const groups = [];
+    const groupMap = new Map();
+    txs.forEach((t) => {
+      const d = getTxDispDate(t);
+      if (!groupMap.has(d)) {
+        const g = { date: d, inSum: 0, outSum: 0, items: [] };
+        groupMap.set(d, g);
+        groups.push(g);
+      }
+      const g = groupMap.get(d);
+      if (t.type === 'in') g.inSum += t.qty;
+      else g.outSum += t.qty;
+      g.items.push(t);
+    });
+
+    container.innerHTML = groups.map((g) => {
+      const summaryParts = [];
+      if (g.inSum > 0) summaryParts.push(`<span style="color:var(--in-color); font-weight:700;">입고 +${g.inSum}권</span>`);
+      if (g.outSum > 0) summaryParts.push(`<span style="color:var(--out-color); font-weight:700;">출고 -${g.outSum}권</span>`);
+      const head = `<div class="section-head" style="margin-top:10px; margin-bottom:6px; padding:6px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;">
+        <span class="section-title" style="font-size:14px;">📅 ${escapeHtml(g.date)}</span>
+        <span class="section-sub" style="font-size:12.5px;">${summaryParts.join(' · ')}</span>
       </div>`;
+      const cards = g.items.map((t) => {
+        const isOut = t.type === 'out';
+        const personText = isOut ? (t.person ? `👤 ${escapeHtml(t.person)}` : '👤 학생 미입력') : `📦 ${escapeHtml(t.person || '열림프린팅')}`;
+        const rawNote = t.note || '';
+        const customDateMatch = rawNote.match(/^\[(\d{1,2}\/\d{1,2})\]\s*/);
+        const cleanNote = customDateMatch ? rawNote.slice(customDateMatch[0].length) : rawNote;
+        const noteText = cleanNote ? ` · ${escapeHtml(cleanNote)}` : '';
+        const curStock = getStock(t.bookId);
+        const isArmed = armedUndoKey === t.key;
+        return `<div class="tx-card">
+          <div class="tx-left">
+            <div class="tx-top">
+              <span class="tx-tag ${t.type}">${isOut ? '출고' : '입고'}</span>
+              <span class="tx-book">${escapeHtml(t.bookName)}</span>
+            </div>
+            <div class="tx-meta">${personText}${noteText}</div>
+          </div>
+          <div class="tx-right">
+            <span class="cat-label" style="white-space:nowrap;">보유 ${curStock}권</span>
+            <span class="tx-qty ${t.type}">${isOut ? '-' : '+'}${t.qty}권</span>
+            <button class="btn-undo ${isArmed ? 'armed' : ''}" data-undo="${t.key}">${isArmed ? '한번더 취소' : '취소'}</button>
+          </div>
+        </div>`;
+      }).join('');
+      return head + cards;
     }).join('');
   }
 
@@ -1905,6 +1943,19 @@
 
   document.getElementById('tx-search').addEventListener('input', (e) => {
     txSearch = e.target.value;
+    renderHistory();
+  });
+
+  document.getElementById('tx-date').addEventListener('change', (e) => {
+    txDate = e.target.value;
+    document.getElementById('tx-date-clear').style.display = txDate ? '' : 'none';
+    renderHistory();
+  });
+
+  document.getElementById('tx-date-clear').addEventListener('click', () => {
+    txDate = '';
+    document.getElementById('tx-date').value = '';
+    document.getElementById('tx-date-clear').style.display = 'none';
     renderHistory();
   });
 
