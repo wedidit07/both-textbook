@@ -1091,6 +1091,14 @@
     <div class="field">
       <label id="modal-book-label" style="font-size:14px; color:var(--text);"></label>
     </div>
+    <div class="field">
+      <label for="modal-date" id="modal-date-label">입고일 / 출고일</label>
+      <input type="date" id="modal-date" />
+    </div>
+    <div class="field" id="vendor-fixed-field" style="display:none;">
+      <label>입고처</label>
+      <div style="padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:14px; font-weight:700; color:var(--navy);">📦 열림프린팅 (고정)</div>
+    </div>
     <div class="field" id="person-field">
       <label id="person-label" for="modal-person">학생 이름 (받는 사람)</label>
       <input type="text" id="modal-person" placeholder="예: 김민준, 강유하" />
@@ -1115,6 +1123,10 @@
     <div class="modal-head">
       <h2 class="modal-title">선생님 교재 신청 등록</h2>
       <button class="modal-close" id="req-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="req-date">신청일</label>
+      <input type="date" id="req-date" />
     </div>
     <div class="field">
       <label for="req-student">학생 이름</label>
@@ -1334,11 +1346,25 @@
     return cloudTxs;
   }
 
-  function addTx({ type, bookId, bookName, qty, person, note }) {
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function formatISODate(iso) {
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return nowLabel(Date.now());
+    const [, m, d] = iso.split('-');
+    return `${Number(m)}/${Number(d)}`;
+  }
+
+  function addTx({ type, bookId, bookName, qty, person, note, dateStr }) {
     cloudTxs.unshift({
       key: String(Date.now()),
       ts: Date.now(),
-      dateStr: nowLabel(Date.now()),
+      dateStr: dateStr || nowLabel(Date.now()),
       type, bookId, bookName, qty,
       person: person || '',
       note: note || ''
@@ -1566,8 +1592,13 @@
 
     container.innerHTML = txs.map((t) => {
       const isOut = t.type === 'out';
-      const personText = isOut ? (t.person ? `👤 ${escapeHtml(t.person)}` : '👤 학생 미입력') : (t.person ? `📦 ${escapeHtml(t.person)}` : '📦 교재 입고');
-      const noteText = t.note ? ` · ${escapeHtml(t.note)}` : '';
+      const personText = isOut ? (t.person ? `👤 ${escapeHtml(t.person)}` : '👤 학생 미입력') : `📦 ${escapeHtml(t.person || '열림프린팅')}`;
+      const rawNote = t.note || '';
+      const customDateMatch = rawNote.match(/^\[(\d{1,2}\/\d{1,2})\]\s*/);
+      const dispDate = customDateMatch ? customDateMatch[1] : (t.dateStr || '');
+      const cleanNote = customDateMatch ? rawNote.slice(customDateMatch[0].length) : rawNote;
+      const noteText = cleanNote ? ` · ${escapeHtml(cleanNote)}` : '';
+      const curStock = getStock(t.bookId);
       const isArmed = armedUndoKey === t.key;
       return `<div class="tx-card">
         <div class="tx-left">
@@ -1575,9 +1606,10 @@
             <span class="tx-tag ${t.type}">${isOut ? '출고' : '입고'}</span>
             <span class="tx-book">${escapeHtml(t.bookName)}</span>
           </div>
-          <div class="tx-meta">${personText}${noteText} · ${t.dateStr || ''}</div>
+          <div class="tx-meta">📅 ${escapeHtml(dispDate)} · ${personText}${noteText}</div>
         </div>
         <div class="tx-right">
+          <span class="cat-label" style="white-space:nowrap;">보유 ${curStock}권</span>
           <span class="tx-qty ${t.type}">${isOut ? '-' : '+'}${t.qty}권</span>
           <button class="btn-undo ${isArmed ? 'armed' : ''}" data-undo="${t.key}">${isArmed ? '한번더 취소' : '취소'}</button>
         </div>
@@ -1736,6 +1768,7 @@
   document.getElementById('req-cat').addEventListener('change', populateReqBooks);
 
   function openReqModalForBook(bookId) {
+    document.getElementById('req-date').value = todayISO();
     document.getElementById('req-student').value = '';
     document.getElementById('req-qty').value = 1;
     document.getElementById('req-teacher').value = '';
@@ -1773,11 +1806,13 @@
     const book = BOOKS.find((b) => b.id === bookId);
     const qty = Math.max(1, parseInt(document.getElementById('req-qty').value, 10) || 1);
     const teacher = document.getElementById('req-teacher').value.trim();
+    const reqIso = document.getElementById('req-date').value;
+    const reqDateLabel = formatISODate(reqIso);
     const ts = Date.now();
     const key = `req:${ts}_${Math.random().toString(36).slice(2, 6)}`;
     saveReq(key, {
       ts,
-      dateStr: nowLabel(ts),
+      dateStr: reqDateLabel,
       student,
       bookId,
       bookName: book ? book.name : bookId,
@@ -1790,7 +1825,8 @@
     reqModal.classList.remove('open');
     renderAll();
     showToast(`${student} 교재 신청이 등록됐어요!`);
-    postCloud({ action: 'addReq', bookId, qty, student, teacher, note: '' });
+    const reqNote = reqIso && reqIso !== todayISO() ? `[${reqDateLabel}]` : '';
+    postCloud({ action: 'addReq', bookId, qty, student, teacher, note: reqNote });
   });
 
   // Batch filters & steppers
@@ -1906,10 +1942,14 @@
     const isOut = mode === 'out';
     const curStock = getStock(bookId);
 
-    document.getElementById('modal-title').textContent = isOut ? '교재 출고 (학생 지급)' : '교재 입고';
-    document.getElementById('modal-book-label').textContent = `${book.name}  ·  현재 재고 ${curStock}권`;
-    document.getElementById('person-label').textContent = isOut ? '학생 이름 (누구에게 주나요?)' : '입고처 / 주문 구분 (선택)';
-    document.getElementById('modal-person').placeholder = isOut ? '예: 김민준, 강유하' : '예: 열림프린팅 주문분';
+    document.getElementById('modal-title').textContent = isOut ? '교재 출고 (학생 지급)' : '교재 입고 (열림프린팅)';
+    document.getElementById('modal-book-label').textContent = `${book.name}  ·  현재 보유 재고 ${curStock}권`;
+    document.getElementById('modal-date-label').textContent = isOut ? '출고 날짜' : '입고 날짜';
+    document.getElementById('modal-date').value = todayISO();
+    document.getElementById('vendor-fixed-field').style.display = isOut ? 'none' : '';
+    document.getElementById('person-field').style.display = isOut ? '' : 'none';
+    document.getElementById('person-label').textContent = '학생 이름 (누구에게 주나요?)';
+    document.getElementById('modal-person').placeholder = '예: 김민준, 강유하';
     document.getElementById('modal-person').value = '';
     document.getElementById('modal-qty').value = isOut ? 1 : 5;
     document.getElementById('modal-note').value = '';
@@ -1961,7 +2001,10 @@
     const { mode, book } = modalState;
     const qty = Math.max(1, parseInt(document.getElementById('modal-qty').value, 10) || 1);
     const person = document.getElementById('modal-person').value.trim();
-    const note = document.getElementById('modal-note').value.trim();
+    const rawNote = document.getElementById('modal-note').value.trim();
+    const isoDate = document.getElementById('modal-date').value;
+    const dateLabel = formatISODate(isoDate);
+    const cloudNote = `[${dateLabel}]${rawNote ? ' ' + rawNote : ''}`;
     const cur = getStock(book.id);
 
     if (mode === 'out') {
@@ -1975,14 +2018,14 @@
         return;
       }
       setStock(book.id, cur - qty);
-      addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person, note });
-      showToast(`${book.name} ${qty}권 → ${person} 출고 완료`);
-      postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: person, note });
+      addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person, note: rawNote, dateStr: dateLabel });
+      showToast(`${dateLabel} ${book.name} ${qty}권 → ${person} 출고 완료`);
+      postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: person, note: cloudNote });
     } else {
       setStock(book.id, cur + qty);
-      addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: person || '교재 입고', note });
-      showToast(`${book.name} +${qty}권 입고 완료`);
-      postCloud({ action: 'adjust', bookId: book.id, delta: qty, student: person || '교재 입고', note });
+      addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: '열림프린팅', note: rawNote, dateStr: dateLabel });
+      showToast(`${dateLabel} ${book.name} +${qty}권 입고 완료 (열림프린팅)`);
+      postCloud({ action: 'adjust', bookId: book.id, delta: qty, student: '열림프린팅', note: cloudNote });
     }
 
     modalBackdrop.classList.remove('open');
