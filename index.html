@@ -393,17 +393,12 @@
   }
 
   .book-name {
-    font-size: 14.5px;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .book-note {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    margin-top: 1px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--navy);
+    margin-top: 2px;
   }
 
   .book-right {
@@ -1384,14 +1379,14 @@
       items.forEach((b) => {
         const stock = getStock(b.id);
         const statusCls = stock === 0 ? 'zero' : stock <= 2 ? 'low' : '';
+        const shortName = b.name.replace(/^(Reading|Vocabulary|Grammar)\s+/, '');
         html += `<div class="book-card ${statusCls}">
           <div class="book-info">
             <div class="badge-row">
               <span class="grade-badge grade-${b.grade}">${GRADE_LABEL[b.grade]}</span>
               <span class="cat-label">${b.catName}</span>
             </div>
-            <div class="book-name">${b.name}</div>
-            <div class="book-note">${b.note}</div>
+            <div class="book-name">${shortName}</div>
           </div>
           <div class="book-right">
             <div class="stock-pill ${statusCls}">${stock}권</div>
