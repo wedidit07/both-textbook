@@ -1129,8 +1129,8 @@
       <input type="date" id="req-date" />
     </div>
     <div class="field">
-      <label for="req-student">학생 이름</label>
-      <input type="text" id="req-student" placeholder="예: 강유하" />
+      <label for="req-student">학생 이름 (여러 명은 쉼표로 구분)</label>
+      <input type="text" id="req-student" placeholder="예: 강유하, 김민준, 박서연" />
     </div>
     <div class="field">
       <label for="req-cat">과목 선택</label>
@@ -1808,25 +1808,29 @@
     const teacher = document.getElementById('req-teacher').value.trim();
     const reqIso = document.getElementById('req-date').value;
     const reqDateLabel = formatISODate(reqIso);
-    const ts = Date.now();
-    const key = `req:${ts}_${Math.random().toString(36).slice(2, 6)}`;
-    saveReq(key, {
-      ts,
-      dateStr: reqDateLabel,
-      student,
-      bookId,
-      bookName: book ? book.name : bookId,
-      qty,
-      teacher,
-      billed: false,
-      ordered: false,
-      delivered: false
+    const reqNote = reqIso && reqIso !== todayISO() ? `[${reqDateLabel}]` : '';
+    const names = student.split(/[,，\n]+/).map((s) => s.trim()).filter(Boolean);
+    const baseTs = Date.now();
+    names.forEach((name, idx) => {
+      const ts = baseTs + idx;
+      const key = `req:${ts}_${Math.random().toString(36).slice(2, 6)}`;
+      saveReq(key, {
+        ts,
+        dateStr: reqDateLabel,
+        student: name,
+        bookId,
+        bookName: book ? book.name : bookId,
+        qty,
+        teacher,
+        billed: false,
+        ordered: false,
+        delivered: false
+      });
+      postCloud({ action: 'addReq', bookId, qty, student: name, teacher, note: reqNote });
     });
     reqModal.classList.remove('open');
     renderAll();
-    showToast(`${student} 교재 신청이 등록됐어요!`);
-    const reqNote = reqIso && reqIso !== todayISO() ? `[${reqDateLabel}]` : '';
-    postCloud({ action: 'addReq', bookId, qty, student, teacher, note: reqNote });
+    showToast(names.length > 1 ? `${names.length}명 교재 신청이 각각 등록됐어요!` : `${names[0]} 교재 신청이 등록됐어요!`);
   });
 
   // Batch filters & steppers
@@ -1948,8 +1952,8 @@
     document.getElementById('modal-date').value = todayISO();
     document.getElementById('vendor-fixed-field').style.display = isOut ? 'none' : '';
     document.getElementById('person-field').style.display = isOut ? '' : 'none';
-    document.getElementById('person-label').textContent = '학생 이름 (누구에게 주나요?)';
-    document.getElementById('modal-person').placeholder = '예: 김민준, 강유하';
+    document.getElementById('person-label').textContent = '학생 이름 (여러 명은 쉼표로 구분)';
+    document.getElementById('modal-person').placeholder = '예: 김민준, 강유하, 박서연';
     document.getElementById('modal-person').value = '';
     document.getElementById('modal-qty').value = isOut ? 1 : 5;
     document.getElementById('modal-note').value = '';
@@ -1983,7 +1987,11 @@
 
   document.getElementById('recent-people').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-pick-person]');
-    if (btn) document.getElementById('modal-person').value = btn.dataset.pickPerson;
+    if (!btn) return;
+    const inp = document.getElementById('modal-person');
+    const cur = inp.value.trim();
+    const picked = btn.dataset.pickPerson;
+    inp.value = cur ? `${cur}, ${picked}` : picked;
   });
 
   document.getElementById('quick-qtys').addEventListener('click', (e) => {
@@ -2008,19 +2016,25 @@
     const cur = getStock(book.id);
 
     if (mode === 'out') {
-      if (!person) {
+      const names = person.split(/[,，\n]+/).map((s) => s.trim()).filter(Boolean);
+      if (names.length === 0) {
         showToast('누구에게 줬는지 학생 이름을 적어 주세요.');
         document.getElementById('modal-person').focus();
         return;
       }
-      if (cur < qty) {
-        showToast(`재고가 부족해요 (현재 ${cur}권).`);
+      const totalQty = qty * names.length;
+      if (cur < totalQty) {
+        showToast(`재고가 부족해요 (현재 ${cur}권 · 필요 ${totalQty}권).`);
         return;
       }
-      setStock(book.id, cur - qty);
-      addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person, note: rawNote, dateStr: dateLabel });
-      showToast(`${dateLabel} ${book.name} ${qty}권 → ${person} 출고 완료`);
-      postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: person, note: cloudNote });
+      setStock(book.id, cur - totalQty);
+      names.forEach((name) => {
+        addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person: name, note: rawNote, dateStr: dateLabel });
+        postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: name, note: cloudNote });
+      });
+      showToast(names.length > 1
+        ? `${dateLabel} ${book.name} 총 ${totalQty}권 (${names.length}명) 출고 완료`
+        : `${dateLabel} ${book.name} ${qty}권 → ${names[0]} 출고 완료`);
     } else {
       setStock(book.id, cur + qty);
       addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: '열림프린팅', note: rawNote, dateStr: dateLabel });
