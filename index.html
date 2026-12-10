@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>보스조슈아영어 교재 재고관리</title>
+<style>
+  :root {
+    --bg: #F4F5F8;
+    --surface: #FFFFFF;
+    --surface-2: #FAF8F3;
+    --navy: #162646;
+    --navy-soft: #243A66;
+    --text: #151B26;
+    --text-muted: #647084;
+    --border: #E2E6EF;
+    --elem-bg: #FDF1CA;
+    --elem-text: #7A5400;
+    --mid-bg: #DCE8FF;
+    --mid-text: #1D448E;
+    --high-bg: #E0E3FF;
+    --high-text: #2D34A8;
+    --in-color: #0E7C5B;
+    --in-bg: #E4F7F0;
+    --out-color: #C44536;
+    --out-bg: #FDECE9;
+    --warn-color: #B76E00;
+    --warn-bg: #FFF4DC;
+    --blue-color: #1D5BD6;
+    --blue-bg: #EAF1FF;
+    --shadow: 0 2px 10px rgba(22, 38, 70, 0.06);
+    --radius: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F141E;
+      --surface: #182030;
+      --surface-2: #1E273A;
+      --navy: #1E325C;
+      --navy-soft: #2B457A;
+      --text: #EEF2F9;
+      --text-muted: #9BA7BE;
+      --border: #2A364E;
+      --elem-bg: #4A3A12;
+      --elem-text: #FFE49E;
+      --mid-bg: #1B335E;
+      --mid-text: #B4CEFF;
+      --high-bg: #262A6E;
+      --high-text: #C8CEFF;
+      --in-color: #4AD6A7;
+      --in-bg: #12382C;
+      --out-color: #FF8A7A;
+      --out-bg: #441E1A;
+      --warn-color: #FFCA64;
+      --warn-bg: #3D2E10;
+      --blue-color: #7AA8FF;
+      --blue-bg: #162B54;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+
+  .app {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 14px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-soft) 100%);
+    color: #FFFFFF;
+    margin: 0 -14px 14px;
+    padding: 18px 16px 16px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.8;
+    text-transform: uppercase;
+  }
+
+  .hero-title {
+    margin: 2px 0 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .order-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    white-space: nowrap;
+  }
+
+  .order-link:active {
+    transform: scale(0.97);
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .stat-box {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 9px 10px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    opacity: 0.82;
+  }
+
+  .stat-val {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 19px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  /* Main Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 9px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  /* Filters */
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .chip-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .chip.active {
+    background: var(--navy);
+    color: #FFFFFF;
+    border-color: var(--navy);
+  }
+
+  .chip.warn-active {
+    background: var(--warn-bg);
+    color: var(--warn-color);
+    border-color: var(--warn-color);
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--navy-soft);
+  }
+
+  /* Grid of books */
+  .section-group {
+    margin-bottom: 18px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 4px 2px 8px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .book-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .book-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .book-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .book-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .book-card.zero {
+    border-left: 4px solid var(--out-color);
+  }
+
+  .book-card.low {
+    border-left: 4px solid var(--warn-color);
+  }
+
+  .book-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+
+  .grade-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .grade-elem { background: var(--elem-bg); color: var(--elem-text); }
+  .grade-mid  { background: var(--mid-bg);  color: var(--mid-text); }
+  .grade-high { background: var(--high-bg); color: var(--high-text); }
+
+  .cat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .book-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .book-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .book-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .stock-pill {
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 44px;
+    text-align: center;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .stock-pill.zero {
+    background: var(--out-bg);
+    color: var(--out-color);
+    border-color: transparent;
+  }
+
+  .stock-pill.low {
+    background: var(--warn-bg);
+    color: var(--warn-color);
+    border-color: transparent;
+  }
+
+  .act-btns {
+    display: flex;
+    gap: 5px;
+  }
+
+  .btn-io {
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  .btn-io:active { transform: scale(0.95); }
+
+  .btn-in {
+    background: var(--in-bg);
+    color: var(--in-color);
+  }
+
+  .btn-out {
+    background: var(--out-bg);
+    color: var(--out-color);
+  }
+
+  /* Requests Workflow Tab */
+  .req-top-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .btn-new-req {
+    width: 100%;
+    border: none;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 12px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+
+  .req-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .req-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px;
+    box-shadow: var(--shadow);
+  }
+
+  .req-card.done {
+    opacity: 0.72;
+  }
+
+  .req-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .req-student {
+    font-size: 15.5px;
+    font-weight: 800;
+  }
+
+  .req-book {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--blue-color);
+    margin-top: 2px;
+  }
+
+  .req-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .req-stock-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .req-checks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+
+  .chk-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .chk-btn.billed {
+    background: var(--blue-bg);
+    color: var(--blue-color);
+    border-color: var(--blue-color);
+  }
+
+  .chk-btn.ordered {
+    background: var(--warn-bg);
+    color: var(--warn-color);
+    border-color: var(--warn-color);
+  }
+
+  .req-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-step {
+    border: none;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 11px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 110px;
+  }
+
+  .btn-step.restock {
+    background: var(--in-bg);
+    color: var(--in-color);
+  }
+
+  .btn-step.deliver {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  .btn-step.delivered-badge {
+    background: var(--in-bg);
+    color: var(--in-color);
+    cursor: default;
+  }
+
+  /* Batch Order / Restock Tab */
+  .batch-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+
+  .batch-banner p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .batch-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    border: none;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  /* History Tab */
+  .tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tx-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow);
+  }
+
+  .tx-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tx-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tx-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .tx-tag.in  { background: var(--in-bg); color: var(--in-color); }
+  .tx-tag.out { background: var(--out-bg); color: var(--out-color); }
+
+  .tx-book {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .tx-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .tx-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tx-qty {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .tx-qty.in  { color: var(--in-color); }
+  .tx-qty.out { color: var(--out-color); }
+
+  .btn-undo {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn-undo.armed {
+    background: var(--out-bg);
+    color: var(--out-color);
+    border-color: var(--out-color);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px dashed var(--border);
+  }
+
+  /* Bottom Sheet Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 18, 32, 0.52);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  @media (min-width: 640px) {
+    .modal-backdrop {
+      align-items: center;
+    }
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 30px rgba(0,0,0,0.2);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @media (min-width: 640px) {
+    .modal-sheet {
+      border-radius: 20px;
+      padding: 20px;
+    }
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+  }
+
+  .modal-close {
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .quick-qty {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .quick-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .modal-submit {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    color: #FFFFFF;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .modal-submit.in  { background: var(--in-color); }
+  .modal-submit.out { background: var(--out-color); }
+  .modal-submit.req { background: var(--navy); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="brand-kicker">BOTH · 보스조슈아영어</div>
+        <h1 class="hero-title">교재 주문 · 재고관리</h1>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="order-link" id="btn-sync" style="cursor:pointer;font-size:12px;padding:7px 11px;">🔄 동기화</button>
+        <a class="order-link" href="https://pro6768.cafe24.com/" target="_blank" rel="noopener">교재 주문 사이트 ↗</a>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">총 보유 재고</div>
+        <div class="stat-val" id="stat-total">0권</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">미청구·미발주</div>
+        <div class="stat-val" id="stat-pending">0건</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">품절 (0권)</div>
+        <div class="stat-val" id="stat-zero">0종</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="stock">📦 재고</button>
+    <button class="tab-btn" data-tab="requests">📝 신청·발주</button>
+    <button class="tab-btn" data-tab="batch">🛒 일괄입고</button>
+    <button class="tab-btn" data-tab="history">📋 내역</button>
+  </nav>
+
+  <!-- TAB 1: STOCK -->
+  <section id="tab-stock">
+    <div class="filter-bar">
+      <div class="chip-row" id="cat-chips">
+        <button class="chip active" data-cat="all">전체 (46)</button>
+        <button class="chip" data-cat="voc">Vocabulary (16)</button>
+        <button class="chip" data-cat="rd">Reading (12)</button>
+        <button class="chip" data-cat="gr">Grammar (18)</button>
+      </div>
+      <div class="chip-row" id="grade-chips">
+        <button class="chip active" data-grade="all">전체 학부</button>
+        <button class="chip" data-grade="elem">초등</button>
+        <button class="chip" data-grade="mid">중등</button>
+        <button class="chip" data-grade="high">고등</button>
+        <button class="chip" id="low-toggle">부족·품절만</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="stock-search" class="search-input" placeholder="교재 검색 (예: 1권, B, 2-3, 수능)..." />
+      </div>
+    </div>
+    <div id="stock-list"></div>
+  </section>
+
+  <!-- TAB 2: TEACHER REQUESTS -> BILLING -> VENDOR ORDER -->
+  <section id="tab-requests" style="display:none;">
+    <div class="req-top-bar">
+      <button class="btn-new-req" id="btn-open-req">+ 선생님 교재 신청 등록</button>
+    </div>
+    <div class="filter-bar">
+      <div class="chip-row" id="req-chips">
+        <button class="chip active" data-rfilter="open">처리중</button>
+        <button class="chip" data-rfilter="unbilled">미청구만</button>
+        <button class="chip" data-rfilter="unordered">미발주만</button>
+        <button class="chip" data-rfilter="done">지급완료</button>
+        <button class="chip" data-rfilter="all">전체</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="req-search" class="search-input" placeholder="학생, 선생님 또는 교재명 검색..." />
+      </div>
+    </div>
+    <div id="req-list" class="req-list"></div>
+  </section>
+
+  <!-- TAB 3: BATCH ORDER / RESTOCK -->
+  <section id="tab-batch" style="display:none;">
+    <div class="batch-banner">
+      <p>제본소에 주문할 교재를 담아 <strong>주문 목록을 확인</strong>하거나, 택배 도착 시 <strong>한 번에 일괄 입고</strong> 처리하세요.</p>
+      <div class="batch-actions">
+        <button class="btn-secondary" id="btn-copy-order">📋 주문 목록 보기 (<span id="batch-count-1">0</span>권)</button>
+        <button class="btn-primary" id="btn-batch-in">📥 일괄 입고 반영 (<span id="batch-count-2">0</span>권)</button>
+      </div>
+      <div id="order-preview-box" style="display:none; margin-top:10px; padding:10px 12px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
+        <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:5px;">아래 글을 꾹 눌러 복사하세요</div>
+        <pre id="order-preview-text" style="margin:0; font-family:inherit; font-size:13px; white-space:pre-wrap; user-select:text; -webkit-user-select:text;"></pre>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="chip-row" id="batch-cat-chips">
+        <button class="chip active" data-bcat="all">전체</button>
+        <button class="chip" data-bcat="voc">Vocabulary</button>
+        <button class="chip" data-bcat="rd">Reading</button>
+        <button class="chip" data-bcat="gr">Grammar</button>
+        <button class="chip" data-bcat="selected">담은 교재만</button>
+      </div>
+    </div>
+    <div id="batch-list"></div>
+  </section>
+
+  <!-- TAB 4: HISTORY -->
+  <section id="tab-history" style="display:none;">
+    <div class="filter-bar">
+      <div class="chip-row" id="tx-chips">
+        <button class="chip active" data-tx="all">전체 내역</button>
+        <button class="chip" data-tx="out">출고만 (-)</button>
+        <button class="chip" data-tx="in">입고만 (+)</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="tx-search" class="search-input" placeholder="학생 이름 또는 교재명으로 검색..." />
+      </div>
+    </div>
+    <div id="tx-list" class="tx-list"></div>
+  </section>
+</div>
+
+<!-- Single IN/OUT Modal -->
+<div class="modal-backdrop" id="io-modal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 class="modal-title" id="modal-title">교재 입출고</h2>
+      <button class="modal-close" id="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label id="modal-book-label" style="font-size:14px; color:var(--text);"></label>
+    </div>
+    <div class="field" id="person-field">
+      <label id="person-label" for="modal-person">학생 이름 (받는 사람)</label>
+      <input type="text" id="modal-person" placeholder="예: 김민준, 강유하" />
+      <div class="quick-qty" id="recent-people"></div>
+    </div>
+    <div class="field">
+      <label for="modal-qty">수량 (권)</label>
+      <input type="number" id="modal-qty" min="1" value="1" />
+      <div class="quick-qty" id="quick-qtys"></div>
+    </div>
+    <div class="field">
+      <label for="modal-note">메모 (선택)</label>
+      <input type="text" id="modal-note" placeholder="예: 신규 등록, 분실 재지급, 12월 주문분" />
+    </div>
+    <button class="modal-submit" id="modal-submit">확인</button>
+  </div>
+</div>
+
+<!-- New Teacher Request Modal -->
+<div class="modal-backdrop" id="req-modal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 class="modal-title">선생님 교재 신청 등록</h2>
+      <button class="modal-close" id="req-modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="field">
+      <label for="req-student">학생 이름</label>
+      <input type="text" id="req-student" placeholder="예: 강유하" />
+    </div>
+    <div class="field">
+      <label for="req-cat">과목 선택</label>
+      <select id="req-cat">
+        <option value="voc">Vocabulary (1~16권)</option>
+        <option value="rd">Reading (B · Level 1~11)</option>
+        <option value="gr">Grammar (1-1 ~ 3-6)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="req-book">교재 선택</label>
+      <select id="req-book"></select>
+    </div>
+    <div class="field">
+      <label for="req-qty">수량 (권)</label>
+      <input type="number" id="req-qty" min="1" value="1" />
+    </div>
+    <div class="field">
+      <label for="req-teacher">신청 선생님 / 메모 (선택)</label>
+      <input type="text" id="req-teacher" placeholder="예: 김선생님, 다음 주 진도용" />
+    </div>
+    <button class="modal-submit req" id="req-submit">신청 등록하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  // 1. Full 46-book catalog matching the user's chart
+  const BOOKS = [];
+
+  for (let i = 1; i <= 16; i++) {
+    const grade = i <= 2 ? 'elem' : i <= 8 ? 'mid' : 'high';
+    const note = i >= 13 ? '1등급 단어장 · 수능' : i >= 9 ? '1등급 단어장 · 고등' : '1등급 단어장';
+    BOOKS.push({
+      id: 'voc_' + String(i).padStart(2, '0'),
+      cat: 'voc',
+      catName: 'Vocabulary',
+      grade,
+      name: 'Vocabulary ' + i + '권',
+      note
+    });
+  }
+
+  BOOKS.push({
+    id: 'rd_b',
+    cat: 'rd',
+    catName: 'Reading',
+    grade: 'elem',
+    name: 'Reading B',
+    note: '파닉스를 막 끝낸 단계'
+  });
+  for (let i = 1; i <= 11; i++) {
+    const grade = i <= 2 ? 'elem' : i <= 8 ? 'mid' : 'high';
+    BOOKS.push({
+      id: 'rd_' + String(i).padStart(2, '0'),
+      cat: 'rd',
+      catName: 'Reading',
+      grade,
+      name: 'Reading Level ' + i,
+      note: grade === 'elem' ? '초등 리딩' : grade === 'mid' ? '중등 리딩' : '고등 리딩'
+    });
+  }
+
+  const grMap = [
+    { major: 1, grade: 'elem', note: '초등 문법' },
+    { major: 2, grade: 'mid',  note: '중등 문법' },
+    { major: 3, grade: 'high', note: '고등 문법' }
+  ];
+  grMap.forEach(({ major, grade, note }) => {
+    for (let minor = 1; minor <= 6; minor++) {
+      BOOKS.push({
+        id: `gr_${major}_${minor}`,
+        cat: 'gr',
+        catName: 'Grammar',
+        grade,
+        name: `Grammar ${major}-${minor}`,
+        note
+      });
+    }
+  });
+
+  const GRADE_LABEL = { elem: '초등', mid: '중등', high: '고등' };
+  const CAT_LABEL = { voc: 'Vocabulary (1등급 단어장)', rd: 'Reading (B · Level 1~11)', gr: 'Grammar (18권)' };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function nowLabel(ts) {
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyTcmrJ_jB2zN8Z6G-TWmbx5wbDWlB-klkHVJK_S8F_NxmWZFazJquMrx5CUI21V7jRoQ/exec';
+  let cloudStock = {};
+  let cloudReqs = [];
+  let cloudTxs = [];
+  let isSyncing = false;
+
+  function applyCloudState(data) {
+    if (!data || !data.ok) return;
+    cloudStock = data.stock || {};
+    cloudReqs = (data.requests || []).map((r) => ({
+      key: r.id,
+      id: r.id,
+      ts: Date.now(),
+      dateStr: r.createdAt || '',
+      student: r.student || '',
+      bookId: r.bookId,
+      bookName: r.bookName,
+      qty: Number(r.qty || 1),
+      teacher: r.teacher || '',
+      note: r.note || '',
+      billed: !!r.billed,
+      ordered: !!r.ordered,
+      received: !!r.received,
+      delivered: !!r.issued
+    }));
+    cloudTxs = (data.txs || []).map((t) => ({
+      key: t.id,
+      id: t.id,
+      ts: Number(t.id) || Date.now(),
+      dateStr: t.createdAt || '',
+      type: t.type,
+      bookId: t.bookId,
+      bookName: t.bookName,
+      qty: Number(t.qty || 0),
+      person: t.student || '',
+      note: t.note || ''
+    }));
+  }
+
+  function setSyncLabel(txt) {
+    const b = document.getElementById('btn-sync');
+    if (b) b.textContent = txt;
+  }
+
+  async function syncFromCloud(silent) {
+    if (isSyncing) return;
+    isSyncing = true;
+    setSyncLabel('⏳ 불러오는 중...');
+    try {
+      const res = await fetch(API_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      const data = await res.json();
+      applyCloudState(data);
+      renderAll();
+      setSyncLabel('🟢 구글 시트 연동됨');
+      if (!silent) showToast('최신 재고·신청 내역을 불러왔어요.');
+    } catch (e) {
+      setSyncLabel('⚠️ 연결 재시도');
+      if (!silent) showToast('연결이 잠시 불안정해요. 다시 눌러 주세요.');
+    } finally {
+      isSyncing = false;
+    }
+  }
+
+  async function postCloud(payload) {
+    setSyncLabel('⏳ 저장 중...');
+    try {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      applyCloudState(data);
+      renderAll();
+      setSyncLabel('🟢 구글 시트 연동됨');
+    } catch (e) {
+      setSyncLabel('⚠️ 저장 확인 필요');
+      showToast('저장 중 오류가 났어요. 새로고침해 주세요.');
+    }
+  }
+
+  // Stock helpers (in-memory synced with Google Sheet)
+  function getStock(bookId) {
+    const n = parseInt(cloudStock[bookId], 10);
+    return Number.isFinite(n) && n >= 0 ? n : 0;
+  }
+
+  function setStock(bookId, qty) {
+    cloudStock[bookId] = Math.max(0, qty);
+  }
+
+  function getAllTxs() {
+    return cloudTxs;
+  }
+
+  function addTx({ type, bookId, bookName, qty, person, note }) {
+    cloudTxs.unshift({
+      key: String(Date.now()),
+      ts: Date.now(),
+      dateStr: nowLabel(Date.now()),
+      type, bookId, bookName, qty,
+      person: person || '',
+      note: note || ''
+    });
+  }
+
+  function getAllReqs() {
+    return cloudReqs;
+  }
+
+  function saveReq(key, data) {
+    const idx = cloudReqs.findIndex((r) => r.key === key);
+    if (idx >= 0) cloudReqs[idx] = data;
+    else cloudReqs.unshift(data);
+  }
+
+  // UI State
+  let currentTab = sessionStorage.getItem('tab') || 'stock';
+  let catFilter = 'all';
+  let gradeFilter = 'all';
+  let lowOnly = false;
+  let searchQuery = '';
+  let reqFilter = 'open';
+  let reqSearch = '';
+  let batchCat = 'all';
+  let batchCart = {};
+  let txFilter = 'all';
+  let txSearch = '';
+  let armedUndoKey = null;
+  let armedDelReqKey = null;
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function renderStats() {
+    let total = 0;
+    let zero = 0;
+    BOOKS.forEach((b) => {
+      const s = getStock(b.id);
+      total += s;
+      if (s === 0) zero++;
+    });
+    const pendingReqs = getAllReqs().filter((r) => !r.delivered && (!r.billed || !r.ordered)).length;
+    document.getElementById('stat-total').textContent = total + '권';
+    document.getElementById('stat-pending').textContent = pendingReqs + '건';
+    document.getElementById('stat-zero').textContent = zero + '종';
+  }
+
+  function renderStock() {
+    const container = document.getElementById('stock-list');
+    const q = searchQuery.trim().toLowerCase();
+
+    const filtered = BOOKS.filter((b) => {
+      if (catFilter !== 'all' && b.cat !== catFilter) return false;
+      if (gradeFilter !== 'all' && b.grade !== gradeFilter) return false;
+      const stock = getStock(b.id);
+      if (lowOnly && stock > 2) return false;
+      if (q) {
+        const hay = (b.name + ' ' + b.note + ' ' + GRADE_LABEL[b.grade]).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">조건에 맞는 교재가 없어요.</div>';
+      return;
+    }
+
+    const cats = ['voc', 'rd', 'gr'];
+    let html = '';
+    cats.forEach((c) => {
+      const items = filtered.filter((b) => b.cat === c);
+      if (!items.length) return;
+      const sum = items.reduce((acc, b) => acc + getStock(b.id), 0);
+      html += `<div class="section-group">
+        <div class="section-head">
+          <span class="section-title">${CAT_LABEL[c]}</span>
+          <span class="section-sub">${items.length}종 · ${sum}권</span>
+        </div>
+        <div class="book-grid">`;
+      items.forEach((b) => {
+        const stock = getStock(b.id);
+        const statusCls = stock === 0 ? 'zero' : stock <= 2 ? 'low' : '';
+        html += `<div class="book-card ${statusCls}">
+          <div class="book-info">
+            <div class="badge-row">
+              <span class="grade-badge grade-${b.grade}">${GRADE_LABEL[b.grade]}</span>
+              <span class="cat-label">${b.catName}</span>
+            </div>
+            <div class="book-name">${b.name}</div>
+            <div class="book-note">${b.note}</div>
+          </div>
+          <div class="book-right">
+            <div class="stock-pill ${statusCls}">${stock}권</div>
+            <div class="act-btns">
+              <button class="btn-io btn-in" data-action="in" data-id="${b.id}">+입고</button>
+              <button class="btn-io btn-out" data-action="out" data-id="${b.id}">-출고</button>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+
+    container.innerHTML = html;
+  }
+
+  function renderRequests() {
+    const container = document.getElementById('req-list');
+    const q = reqSearch.trim().toLowerCase();
+    const reqs = getAllReqs().filter((r) => {
+      if (reqFilter === 'open' && r.delivered) return false;
+      if (reqFilter === 'unbilled' && (r.delivered || r.billed)) return false;
+      if (reqFilter === 'unordered' && (r.delivered || r.ordered)) return false;
+      if (reqFilter === 'done' && !r.delivered) return false;
+      if (q) {
+        const hay = `${r.student} ${r.bookName} ${r.teacher || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (reqs.length === 0) {
+      container.innerHTML = '<div class="empty-state">해당하는 선생님 신청 내역이 없어요.</div>';
+      return;
+    }
+
+    container.innerHTML = reqs.map((r) => {
+      const stock = getStock(r.bookId);
+      const isArmed = armedDelReqKey === r.key;
+      const teacherLine = r.teacher ? ` · ${escapeHtml(r.teacher)}` : '';
+      return `<div class="req-card ${r.delivered ? 'done' : ''}">
+        <div class="req-header">
+          <div>
+            <div class="req-student">👤 ${escapeHtml(r.student)} (${r.qty}권)</div>
+            <div class="req-book">${escapeHtml(r.bookName)}</div>
+            <div class="req-meta">${r.dateStr || ''}${teacherLine}</div>
+          </div>
+          <div class="req-stock-hint">창고 ${stock}권</div>
+        </div>
+        <div class="req-checks">
+          <button class="chk-btn ${r.billed ? 'billed' : ''}" data-toggle-bill="${r.key}">
+            ${r.billed ? '✓ 학부모 청구 완료' : '미청구 · 청구 체크'}
+          </button>
+          <button class="chk-btn ${r.ordered ? 'ordered' : ''}" data-toggle-order="${r.key}">
+            ${r.ordered ? '✓ 제본소 발주 완료' : '미발주 · 발주 체크'}
+          </button>
+        </div>
+        <div class="req-actions">
+          ${r.delivered
+            ? `<button class="btn-step delivered-badge" disabled>✓ 학생 지급 완료</button>`
+            : `<button class="btn-step restock" data-req-in="${r.key}">+입고 반영</button>
+               <button class="btn-step deliver" data-req-deliver="${r.key}">학생 지급 (-출고)</button>`
+          }
+          <button class="btn-undo ${isArmed ? 'armed' : ''}" data-req-del="${r.key}">${isArmed ? '확인 삭제' : '삭제'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderBatch() {
+    const totalCount = Object.values(batchCart).reduce((a, b) => a + b, 0);
+    document.getElementById('batch-count-1').textContent = totalCount;
+    document.getElementById('batch-count-2').textContent = totalCount;
+
+    const list = BOOKS.filter((b) => {
+      if (batchCat === 'selected') return (batchCart[b.id] || 0) > 0;
+      if (batchCat !== 'all' && b.cat !== batchCat) return false;
+      return true;
+    });
+
+    const container = document.getElementById('batch-list');
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-state">아직 담은 교재가 없어요. + 버튼으로 수량을 담아 보세요.</div>';
+      return;
+    }
+
+    let html = '<div class="book-grid">';
+    list.forEach((b) => {
+      const stock = getStock(b.id);
+      const qty = batchCart[b.id] || 0;
+      html += `<div class="book-card">
+        <div class="book-info">
+          <div class="badge-row">
+            <span class="grade-badge grade-${b.grade}">${GRADE_LABEL[b.grade]}</span>
+            <span class="cat-label">현재 ${stock}권</span>
+          </div>
+          <div class="book-name">${b.name}</div>
+        </div>
+        <div class="stepper">
+          <button class="step-btn" data-bstep="-1" data-id="${b.id}">−</button>
+          <span class="step-num">${qty}</span>
+          <button class="step-btn" data-bstep="1" data-id="${b.id}">+</button>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  function renderHistory() {
+    const container = document.getElementById('tx-list');
+    const q = txSearch.trim().toLowerCase();
+    const txs = getAllTxs().filter((t) => {
+      if (txFilter !== 'all' && t.type !== txFilter) return false;
+      if (q) {
+        const hay = `${t.bookName} ${t.person} ${t.note}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (txs.length === 0) {
+      container.innerHTML = '<div class="empty-state">아직 입출고 내역이 없어요.</div>';
+      return;
+    }
+
+    container.innerHTML = txs.map((t) => {
+      const isOut = t.type === 'out';
+      const personText = isOut ? (t.person ? `👤 ${escapeHtml(t.person)}` : '👤 학생 미입력') : (t.person ? `📦 ${escapeHtml(t.person)}` : '📦 교재 입고');
+      const noteText = t.note ? ` · ${escapeHtml(t.note)}` : '';
+      const isArmed = armedUndoKey === t.key;
+      return `<div class="tx-card">
+        <div class="tx-left">
+          <div class="tx-top">
+            <span class="tx-tag ${t.type}">${isOut ? '출고' : '입고'}</span>
+            <span class="tx-book">${escapeHtml(t.bookName)}</span>
+          </div>
+          <div class="tx-meta">${personText}${noteText} · ${t.dateStr || ''}</div>
+        </div>
+        <div class="tx-right">
+          <span class="tx-qty ${t.type}">${isOut ? '-' : '+'}${t.qty}권</span>
+          <button class="btn-undo ${isArmed ? 'armed' : ''}" data-undo="${t.key}">${isArmed ? '한번더 취소' : '취소'}</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    renderStats();
+    if (currentTab === 'stock') renderStock();
+    if (currentTab === 'requests') renderRequests();
+    if (currentTab === 'batch') renderBatch();
+    if (currentTab === 'history') renderHistory();
+  }
+
+  function switchTab(tabName) {
+    currentTab = tabName;
+    sessionStorage.setItem('tab', currentTab);
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === currentTab));
+    document.getElementById('tab-stock').style.display = currentTab === 'stock' ? '' : 'none';
+    document.getElementById('tab-requests').style.display = currentTab === 'requests' ? '' : 'none';
+    document.getElementById('tab-batch').style.display = currentTab === 'batch' ? '' : 'none';
+    document.getElementById('tab-history').style.display = currentTab === 'history' ? '' : 'none';
+    renderAll();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  switchTab(currentTab);
+
+  // Stock filters
+  document.getElementById('cat-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    catFilter = btn.dataset.cat;
+    document.querySelectorAll('#cat-chips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderStock();
+  });
+
+  document.getElementById('grade-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-grade]');
+    if (btn) {
+      gradeFilter = btn.dataset.grade;
+      document.querySelectorAll('#grade-chips [data-grade]').forEach((c) => c.classList.toggle('active', c === btn));
+      renderStock();
+    }
+  });
+
+  document.getElementById('low-toggle').addEventListener('click', (e) => {
+    lowOnly = !lowOnly;
+    e.currentTarget.classList.toggle('warn-active', lowOnly);
+    renderStock();
+  });
+
+  document.getElementById('stock-search').addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderStock();
+  });
+
+  // Requests filters & actions
+  document.getElementById('req-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rfilter]');
+    if (!btn) return;
+    reqFilter = btn.dataset.rfilter;
+    document.querySelectorAll('#req-chips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderRequests();
+  });
+
+  document.getElementById('req-search').addEventListener('input', (e) => {
+    reqSearch = e.target.value;
+    renderRequests();
+  });
+
+  document.getElementById('req-list').addEventListener('click', (e) => {
+    const billBtn = e.target.closest('[data-toggle-bill]');
+    if (billBtn) {
+      const k = billBtn.dataset.toggleBill;
+      const obj = cloudReqs.find((r) => r.key === k);
+      if (!obj) return;
+      obj.billed = !obj.billed;
+      renderAll();
+      showToast(obj.billed ? '학부모 청구 완료 체크!' : '청구 체크 해제');
+      postCloud({ action: 'toggleReq', reqId: k, field: 'billed' });
+      return;
+    }
+
+    const orderBtn = e.target.closest('[data-toggle-order]');
+    if (orderBtn) {
+      const k = orderBtn.dataset.toggleOrder;
+      const obj = cloudReqs.find((r) => r.key === k);
+      if (!obj) return;
+      obj.ordered = !obj.ordered;
+      renderAll();
+      showToast(obj.ordered ? '제본소 발주 완료 체크!' : '발주 체크 해제');
+      postCloud({ action: 'toggleReq', reqId: k, field: 'ordered' });
+      return;
+    }
+
+    const inBtn = e.target.closest('[data-req-in]');
+    if (inBtn) {
+      const k = inBtn.dataset.reqIn;
+      const obj = cloudReqs.find((r) => r.key === k);
+      if (!obj) return;
+      setStock(obj.bookId, getStock(obj.bookId) + obj.qty);
+      addTx({ type: 'in', bookId: obj.bookId, bookName: obj.bookName, qty: obj.qty, person: '열림프린팅 발주분', note: `${obj.student} 신청분 입고` });
+      renderAll();
+      showToast(`${obj.bookName} +${obj.qty}권 입고 반영!`);
+      postCloud({ action: 'adjust', bookId: obj.bookId, delta: obj.qty, student: '열림프린팅 발주분', note: `${obj.student} 신청분 입고` });
+      return;
+    }
+
+    const delivBtn = e.target.closest('[data-req-deliver]');
+    if (delivBtn) {
+      const k = delivBtn.dataset.reqDeliver;
+      const obj = cloudReqs.find((r) => r.key === k);
+      if (!obj) return;
+      const cur = getStock(obj.bookId);
+      if (cur < obj.qty) {
+        showToast(`창고 재고가 부족해요 (현재 ${cur}권). 먼저 +입고해 주세요.`);
+        return;
+      }
+      setStock(obj.bookId, cur - obj.qty);
+      addTx({ type: 'out', bookId: obj.bookId, bookName: obj.bookName, qty: obj.qty, person: obj.student, note: obj.teacher || '선생님 신청 지급' });
+      obj.delivered = true;
+      renderAll();
+      showToast(`${obj.student}에게 ${obj.bookName} 지급 완료!`);
+      postCloud({ action: 'toggleReq', reqId: k, field: 'issued' });
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-req-del]');
+    if (delBtn) {
+      const k = delBtn.dataset.reqDel;
+      if (armedDelReqKey !== k) {
+        armedDelReqKey = k;
+        renderRequests();
+        return;
+      }
+      cloudReqs = cloudReqs.filter((r) => r.key !== k);
+      armedDelReqKey = null;
+      renderAll();
+      showToast('신청 내역을 삭제했어요.');
+      postCloud({ action: 'delReq', reqId: k });
+    }
+  });
+
+  // New Request Modal
+  const reqModal = document.getElementById('req-modal');
+  function populateReqBooks() {
+    const cat = document.getElementById('req-cat').value;
+    const sel = document.getElementById('req-book');
+    const items = BOOKS.filter((b) => b.cat === cat);
+    sel.innerHTML = items.map((b) => `<option value="${b.id}">${b.name} (현재 ${getStock(b.id)}권)</option>`).join('');
+  }
+  document.getElementById('req-cat').addEventListener('change', populateReqBooks);
+
+  document.getElementById('btn-open-req').addEventListener('click', () => {
+    document.getElementById('req-student').value = '';
+    document.getElementById('req-qty').value = 1;
+    document.getElementById('req-teacher').value = '';
+    populateReqBooks();
+    reqModal.classList.add('open');
+  });
+
+  document.getElementById('req-modal-close').addEventListener('click', () => reqModal.classList.remove('open'));
+  reqModal.addEventListener('click', (e) => {
+    if (e.target === reqModal) reqModal.classList.remove('open');
+  });
+
+  document.getElementById('req-submit').addEventListener('click', () => {
+    const student = document.getElementById('req-student').value.trim();
+    if (!student) {
+      showToast('학생 이름을 입력해 주세요.');
+      document.getElementById('req-student').focus();
+      return;
+    }
+    const bookId = document.getElementById('req-book').value;
+    const book = BOOKS.find((b) => b.id === bookId);
+    const qty = Math.max(1, parseInt(document.getElementById('req-qty').value, 10) || 1);
+    const teacher = document.getElementById('req-teacher').value.trim();
+    const ts = Date.now();
+    const key = `req:${ts}_${Math.random().toString(36).slice(2, 6)}`;
+    saveReq(key, {
+      ts,
+      dateStr: nowLabel(ts),
+      student,
+      bookId,
+      bookName: book ? book.name : bookId,
+      qty,
+      teacher,
+      billed: false,
+      ordered: false,
+      delivered: false
+    });
+    reqModal.classList.remove('open');
+    renderAll();
+    showToast(`${student} 교재 신청이 등록됐어요!`);
+    postCloud({ action: 'addReq', bookId, qty, student, teacher, note: '' });
+  });
+
+  // Batch filters & steppers
+  document.getElementById('batch-cat-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bcat]');
+    if (!btn) return;
+    batchCat = btn.dataset.bcat;
+    document.querySelectorAll('#batch-cat-chips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderBatch();
+  });
+
+  document.getElementById('batch-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bstep]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const delta = parseInt(btn.dataset.bstep, 10);
+    const next = Math.max(0, (batchCart[id] || 0) + delta);
+    if (next === 0) delete batchCart[id];
+    else batchCart[id] = next;
+    renderBatch();
+  });
+
+  document.getElementById('btn-copy-order').addEventListener('click', () => {
+    const entries = Object.entries(batchCart).filter(([, q]) => q > 0);
+    const box = document.getElementById('order-preview-box');
+    if (!entries.length) {
+      box.style.display = 'none';
+      showToast('먼저 주문할 교재를 담아 주세요.');
+      return;
+    }
+    const lines = entries.map(([id, qty]) => {
+      const b = BOOKS.find((x) => x.id === id);
+      return `${b ? b.name : id} : ${qty}권`;
+    });
+    const text = `[보스조슈아영어 교재 주문]\n` + lines.join('\n');
+    document.getElementById('order-preview-text').textContent = text;
+    box.style.display = 'block';
+    showToast('주문 목록을 아래에 띄웠어요.');
+  });
+
+  document.getElementById('btn-batch-in').addEventListener('click', () => {
+    const entries = Object.entries(batchCart).filter(([, q]) => q > 0);
+    if (!entries.length) {
+      showToast('입고할 교재를 먼저 담아 주세요.');
+      return;
+    }
+    let totalQty = 0;
+    const items = [];
+    entries.forEach(([id, qty]) => {
+      const b = BOOKS.find((x) => x.id === id);
+      if (!b) return;
+      setStock(id, getStock(id) + qty);
+      addTx({ type: 'in', bookId: id, bookName: b.name, qty, person: '일괄 입고', note: '교재 주문 입고' });
+      items.push({ bookId: id, qty });
+      totalQty += qty;
+    });
+    batchCart = {};
+    document.getElementById('order-preview-box').style.display = 'none';
+    renderAll();
+    showToast(`${entries.length}종 총 ${totalQty}권 입고 완료!`);
+    postCloud({ action: 'batchIn', items, note: '일괄 입고' });
+  });
+
+  // History filters & undo
+  document.getElementById('tx-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tx]');
+    if (!btn) return;
+    txFilter = btn.dataset.tx;
+    document.querySelectorAll('#tx-chips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    renderHistory();
+  });
+
+  document.getElementById('tx-search').addEventListener('input', (e) => {
+    txSearch = e.target.value;
+    renderHistory();
+  });
+
+  document.getElementById('tx-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-undo]');
+    if (!btn) return;
+    const key = btn.dataset.undo;
+    if (armedUndoKey !== key) {
+      armedUndoKey = key;
+      renderHistory();
+      return;
+    }
+    try {
+      const tx = cloudTxs.find((t) => t.key === key);
+      if (tx) {
+        const cur = getStock(tx.bookId);
+        const restored = tx.type === 'in' ? Math.max(0, cur - tx.qty) : cur + tx.qty;
+        setStock(tx.bookId, restored);
+        postCloud({ action: 'adjust', bookId: tx.bookId, delta: tx.type === 'in' ? -tx.qty : tx.qty, student: tx.person || '', note: '내역 취소 되돌리기' });
+      }
+      cloudTxs = cloudTxs.filter((t) => t.key !== key);
+      armedUndoKey = null;
+      renderAll();
+      showToast('내역을 취소하고 재고를 되돌렸어요.');
+    } catch {
+      armedUndoKey = null;
+      renderHistory();
+    }
+  });
+
+  // Modal for single IN / OUT
+  let modalState = null;
+  const modalBackdrop = document.getElementById('io-modal');
+
+  function openModal(mode, bookId) {
+    const book = BOOKS.find((b) => b.id === bookId);
+    if (!book) return;
+    modalState = { mode, book };
+    const isOut = mode === 'out';
+    const curStock = getStock(bookId);
+
+    document.getElementById('modal-title').textContent = isOut ? '교재 출고 (학생 지급)' : '교재 입고';
+    document.getElementById('modal-book-label').textContent = `${book.name}  ·  현재 재고 ${curStock}권`;
+    document.getElementById('person-label').textContent = isOut ? '학생 이름 (누구에게 주나요?)' : '입고처 / 주문 구분 (선택)';
+    document.getElementById('modal-person').placeholder = isOut ? '예: 김민준, 강유하' : '예: 열림프린팅 주문분';
+    document.getElementById('modal-person').value = '';
+    document.getElementById('modal-qty').value = isOut ? 1 : 5;
+    document.getElementById('modal-note').value = '';
+
+    const recentWrap = document.getElementById('recent-people');
+    if (isOut) {
+      const names = [...new Set(getAllTxs().filter((t) => t.type === 'out' && t.person).map((t) => t.person))].slice(0, 6);
+      recentWrap.innerHTML = names.map((n) => `<button type="button" class="quick-chip" data-pick-person="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('');
+    } else {
+      recentWrap.innerHTML = `<button type="button" class="quick-chip" data-pick-person="열림프린팅">열림프린팅</button>`;
+    }
+
+    const qtyList = isOut ? [1, 2, 3] : [1, 3, 5, 10, 20];
+    document.getElementById('quick-qtys').innerHTML = qtyList.map((q) => `<button type="button" class="quick-chip" data-pick-qty="${q}">${q}권</button>`).join('');
+
+    const sub = document.getElementById('modal-submit');
+    sub.className = 'modal-submit ' + mode;
+    sub.textContent = isOut ? '출고 확인 (-)' : '입고 확인 (+)';
+    modalBackdrop.classList.add('open');
+  }
+
+  document.getElementById('stock-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    openModal(btn.dataset.action, btn.dataset.id);
+  });
+
+  document.getElementById('recent-people').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick-person]');
+    if (btn) document.getElementById('modal-person').value = btn.dataset.pickPerson;
+  });
+
+  document.getElementById('quick-qtys').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick-qty]');
+    if (btn) document.getElementById('modal-qty').value = btn.dataset.pickQty;
+  });
+
+  document.getElementById('modal-close').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+  });
+
+  document.getElementById('modal-submit').addEventListener('click', () => {
+    if (!modalState) return;
+    const { mode, book } = modalState;
+    const qty = Math.max(1, parseInt(document.getElementById('modal-qty').value, 10) || 1);
+    const person = document.getElementById('modal-person').value.trim();
+    const note = document.getElementById('modal-note').value.trim();
+    const cur = getStock(book.id);
+
+    if (mode === 'out') {
+      if (!person) {
+        showToast('누구에게 줬는지 학생 이름을 적어 주세요.');
+        document.getElementById('modal-person').focus();
+        return;
+      }
+      if (cur < qty) {
+        showToast(`재고가 부족해요 (현재 ${cur}권).`);
+        return;
+      }
+      setStock(book.id, cur - qty);
+      addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person, note });
+      showToast(`${book.name} ${qty}권 → ${person} 출고 완료`);
+      postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: person, note });
+    } else {
+      setStock(book.id, cur + qty);
+      addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: person || '교재 입고', note });
+      showToast(`${book.name} +${qty}권 입고 완료`);
+      postCloud({ action: 'adjust', bookId: book.id, delta: qty, student: person || '교재 입고', note });
+    }
+
+    modalBackdrop.classList.remove('open');
+    renderAll();
+  });
+
+  document.getElementById('btn-sync').addEventListener('click', () => syncFromCloud(false));
+  window.addEventListener('focus', () => syncFromCloud(true));
+  renderAll();
+  syncFromCloud(true);
+})();
+</script>
+</body>
+</html>
