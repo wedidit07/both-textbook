@@ -970,10 +970,11 @@
   <section id="tab-stock">
     <div class="filter-bar">
       <div class="chip-row" id="cat-chips">
-        <button class="chip active" data-cat="all">전체 (106)</button>
+        <button class="chip active" data-cat="all">전체 (124)</button>
         <button class="chip" data-cat="voc">Vocabulary (16)</button>
         <button class="chip" data-cat="rd">Reading (72)</button>
         <button class="chip" data-cat="gr">Grammar (18)</button>
+        <button class="chip" data-cat="wr">Writing (18)</button>
       </div>
       <div class="chip-row" id="grade-chips">
         <button class="chip active" data-grade="all">전체 학부</button>
@@ -1028,6 +1029,7 @@
         <button class="chip" data-bcat="voc">Vocabulary</button>
         <button class="chip" data-bcat="rd">Reading</button>
         <button class="chip" data-bcat="gr">Grammar</button>
+        <button class="chip" data-bcat="wr">Writing</button>
         <button class="chip" data-bcat="selected">담은 교재만</button>
       </div>
     </div>
@@ -1093,8 +1095,9 @@
       <label for="req-cat">과목 선택</label>
       <select id="req-cat">
         <option value="voc">Vocabulary (1~16권)</option>
-        <option value="rd">Reading (B · Level 1~11)</option>
+        <option value="rd">Reading (B-1 ~ 11-6)</option>
         <option value="gr">Grammar (1-1 ~ 3-6)</option>
+        <option value="wr">Writing (1-1 ~ 3-6)</option>
       </select>
     </div>
     <div class="field">
@@ -1176,8 +1179,26 @@
     }
   });
 
+  const wrMap = [
+    { major: 1, grade: 'elem', note: '초등 라이팅' },
+    { major: 2, grade: 'mid',  note: '중등 라이팅' },
+    { major: 3, grade: 'high', note: '고등 라이팅' }
+  ];
+  wrMap.forEach(({ major, grade, note }) => {
+    for (let minor = 1; minor <= 6; minor++) {
+      BOOKS.push({
+        id: `wr_${major}_${minor}`,
+        cat: 'wr',
+        catName: 'Writing',
+        grade,
+        name: `Writing ${major}-${minor}`,
+        note
+      });
+    }
+  });
+
   const GRADE_LABEL = { elem: '초등', mid: '중등', high: '고등' };
-  const CAT_LABEL = { voc: 'Vocabulary (16권)', rd: 'Reading (B-1~11-6 · 72권)', gr: 'Grammar (18권)' };
+  const CAT_LABEL = { voc: 'Vocabulary (16권)', rd: 'Reading (B-1~11-6 · 72권)', gr: 'Grammar (18권)', wr: 'Writing (18권)' };
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1364,7 +1385,7 @@
       return;
     }
 
-    const cats = ['voc', 'rd', 'gr'];
+    const cats = ['voc', 'rd', 'gr', 'wr'];
     let html = '';
     cats.forEach((c) => {
       const items = filtered.filter((b) => b.cat === c);
@@ -1379,7 +1400,7 @@
       items.forEach((b) => {
         const stock = getStock(b.id);
         const statusCls = stock === 0 ? 'zero' : stock <= 2 ? 'low' : '';
-        const shortName = b.name.replace(/^(Reading|Vocabulary|Grammar)\s+/, '');
+        const shortName = b.name.replace(/^(Reading|Vocabulary|Grammar|Writing)\s+/, '');
         html += `<div class="book-card ${statusCls}">
           <div class="book-info">
             <div class="badge-row">
