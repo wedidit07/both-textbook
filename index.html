@@ -104,6 +104,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    gap: 6px;
   }
 
   .hero-center {
@@ -162,6 +163,25 @@
 
   .order-link-red:hover {
     background: #B91C1C;
+  }
+
+  .cloud-link {
+    cursor: pointer;
+  }
+
+  .cloud-link:hover, .cloud-refresh:hover {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  .cloud-link .cloud-arrow {
+    font-size: 11px;
+    opacity: 0.9;
+  }
+
+  .cloud-refresh {
+    cursor: pointer;
+    font-family: inherit;
+    padding: 8px 10px;
   }
 
   @media (max-width: 640px) {
@@ -286,6 +306,21 @@
     display: flex;
     gap: 8px;
     align-items: center;
+  }
+
+  .req-search-row {
+    flex-wrap: wrap;
+  }
+
+  .req-search-input {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  .req-date-input {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 140px;
   }
 
   .search-input {
@@ -884,6 +919,13 @@
     margin-bottom: 5px;
   }
 
+  .field-hint {
+    margin: 5px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+  }
+
   .field input, .field select {
     width: 100%;
     padding: 10px 12px;
@@ -962,7 +1004,11 @@
   <header class="hero">
     <div class="hero-top">
       <div class="hero-left">
-        <button type="button" class="order-link" id="btn-sync" style="cursor:pointer;">🔄 동기화</button>
+        <a class="order-link cloud-link" id="cloud-badge" href="https://docs.google.com/spreadsheets/d/1OXudZ4ziMzUpmZvtI6MDbZdpD29MDtjURc9K4WgDyQg" target="_blank" rel="noopener" title="구글 시트 새 탭에서 열기">
+          <span id="btn-sync">🔄 동기화</span>
+          <span class="cloud-arrow" aria-hidden="true">↗</span>
+        </a>
+        <button type="button" class="order-link cloud-refresh" id="btn-refresh" aria-label="최신 데이터 불러오기" title="최신 데이터 불러오기">↻</button>
       </div>
       <div class="hero-center">
         <div class="brand-kicker">BOTH · 보스조슈아영어</div>
@@ -1032,8 +1078,16 @@
         <button class="chip" data-rfilter="done">지급완료</button>
         <button class="chip" data-rfilter="all">전체</button>
       </div>
-      <div class="search-row">
-        <input type="search" id="req-search" class="search-input" placeholder="학생, 선생님 또는 교재명 검색..." />
+      <div class="chip-row" id="req-date-chips">
+        <button type="button" class="chip active" data-rdate="all">전체 기간</button>
+        <button type="button" class="chip" data-rdate="today">오늘</button>
+        <button type="button" class="chip" data-rdate="thisweek">이번 주</button>
+        <button type="button" class="chip" data-rdate="lastweek">지난주</button>
+      </div>
+      <div class="search-row req-search-row">
+        <input type="search" id="req-search" class="search-input req-search-input" placeholder="학생, 선생님 또는 교재명 검색..." />
+        <input type="date" id="req-date-filter" class="search-input req-date-input" aria-label="신청일 직접 선택" />
+        <button type="button" class="chip" id="req-date-clear" style="display:none;">날짜 해제</button>
       </div>
     </div>
     <div id="req-list" class="req-list"></div>
@@ -1107,8 +1161,9 @@
       <div class="quick-qty" id="recent-people"></div>
     </div>
     <div class="field">
-      <label for="modal-qty">수량 (권)</label>
+      <label for="modal-qty" id="modal-qty-label">1인당 수량 (권)</label>
       <input type="number" id="modal-qty" min="1" value="1" />
+      <p class="field-hint" id="modal-qty-hint">여러 학생을 쉼표로 적으면 각 학생에게 1인당 수량만큼 출고돼요. 예: 5명 각 1권 → 1</p>
       <div class="quick-qty" id="quick-qtys"></div>
     </div>
     <div class="field">
@@ -1148,8 +1203,9 @@
       <select id="req-book"></select>
     </div>
     <div class="field">
-      <label for="req-qty">수량 (권)</label>
+      <label for="req-qty">1인당 수량 (권)</label>
       <input type="number" id="req-qty" min="1" value="1" />
+      <p class="field-hint">여러 명을 쉼표로 적으면 각 학생에게 1인당 수량만큼 신청돼요. 예: 5명 각 1권 → 1</p>
     </div>
     <div class="field">
       <label for="req-teacher">신청 선생님 / 메모 (선택)</label>
@@ -1247,10 +1303,69 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
   function nowLabel(ts) {
     const d = new Date(ts);
-    const pad = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
+  const KST_TZ = 'Asia/Seoul';
+  const MONTH_IDX = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+
+  function kstParts(date) {
+    const out = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: KST_TZ,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date).forEach((p) => {
+      if (p.type !== 'literal') out[p.type] = p.value;
+    });
+    return out;
+  }
+
+  function kstTodayStr() {
+    const p = kstParts(new Date());
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+
+  function shiftDay(dayStr, delta) {
+    const [y, m, d] = dayStr.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+  }
+
+  // 날짜 문자열을 화면용 'YYYY-MM-DD HH:mm' 또는 'YYYY-MM-DD' (한국 표준시 기준)로 정리.
+  // 구글 시트에서 오는 Date.toString() 원문과 ISO 문자열을 모두 처리하고, 해석할 수 없는 문자열은 그대로 돌려준다.
+  function formatDateDisplay(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(s)) return s;
+    if (/^\d{1,2}\/\d{1,2}$/.test(s)) return s;
+
+    let d = null;
+    const legacy = s.match(/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\s*(?:GMT|UTC)([+-]\d{2}):?(\d{2}))?/);
+    if (legacy && MONTH_IDX[legacy[1]] != null) {
+      const offMin = legacy[7]
+        ? (legacy[7][0] === '-' ? -1 : 1) * (Math.abs(parseInt(legacy[7], 10)) * 60 + parseInt(legacy[8] || '0', 10))
+        : 540; // 시간대 표기가 없으면 한국 표준시로 간주
+      const utc = Date.UTC(+legacy[3], MONTH_IDX[legacy[1]], +legacy[2], +legacy[4], +legacy[5], +(legacy[6] || 0)) - offMin * 60000;
+      d = new Date(utc);
+    } else {
+      let cand = s;
+      if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$/.test(cand)) {
+        cand = cand.replace(' ', 'T') + '+09:00';
+      }
+      const t = Date.parse(cand);
+      if (!Number.isNaN(t)) d = new Date(t);
+    }
+    if (!d || Number.isNaN(d.getTime())) return s;
+    const p = kstParts(d);
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
   }
 
   const API_URL = 'https://script.google.com/macros/s/AKfycbyTcmrJ_jB2zN8Z6G-TWmbx5wbDWlB-klkHVJK_S8F_NxmWZFazJquMrx5CUI21V7jRoQ/exec';
@@ -1391,6 +1506,8 @@
   let searchQuery = '';
   let reqFilter = 'open';
   let reqSearch = '';
+  let reqDatePreset = 'all'; // all | today | thisweek | lastweek | custom
+  let reqDatePick = '';
   let batchCat = 'all';
   let batchCart = {};
   let txFilter = 'all';
@@ -1483,6 +1600,36 @@
     container.innerHTML = html;
   }
 
+  function getReqDateInfo(r) {
+    const raw = formatDateDisplay(r.dateStr || '');
+    const dm = raw.match(/^(\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))?/);
+    let day = dm ? dm[1] : '';
+    let time = dm && dm[2] ? dm[2] : '';
+    // 신청일을 직접 골라 등록한 경우 시트 note에 [M/D]로 남아 있으니 그 날짜를 우선한다.
+    const nm = String(r.note || '').match(/^\[(\d{1,2})\/(\d{1,2})\]\s*/);
+    if (nm) {
+      const y = day ? day.slice(0, 4) : kstTodayStr().slice(0, 4);
+      day = `${y}-${pad2(parseInt(nm[1], 10))}-${pad2(parseInt(nm[2], 10))}`;
+      time = '';
+    }
+    return { day, time, text: day ? (time ? `${day} ${time}` : day) : raw };
+  }
+
+  function reqMatchesDate(r) {
+    if (reqDatePreset === 'all') return true;
+    const day = getReqDateInfo(r).day;
+    if (!day) return false;
+    if (reqDatePreset === 'custom') return !!reqDatePick && day === reqDatePick;
+    const today = kstTodayStr();
+    if (reqDatePreset === 'today') return day === today;
+    const todayDow = new Date(today + 'T00:00:00Z').getUTCDay();
+    const diffToMon = (todayDow + 6) % 7; // 월요일이 0이 되도록
+    const thisMon = shiftDay(today, -diffToMon);
+    if (reqDatePreset === 'thisweek') return day >= thisMon && day <= shiftDay(thisMon, 6);
+    if (reqDatePreset === 'lastweek') return day >= shiftDay(thisMon, -7) && day <= shiftDay(thisMon, -1);
+    return true;
+  }
+
   function renderRequests() {
     const container = document.getElementById('req-list');
     const q = reqSearch.trim().toLowerCase();
@@ -1491,6 +1638,7 @@
       if (reqFilter === 'unbilled' && (r.delivered || r.billed)) return false;
       if (reqFilter === 'unordered' && (r.delivered || r.ordered)) return false;
       if (reqFilter === 'done' && !r.delivered) return false;
+      if (!reqMatchesDate(r)) return false;
       if (q) {
         const hay = `${r.student} ${r.bookName} ${r.teacher || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -1512,7 +1660,7 @@
           <div>
             <div class="req-student">👤 ${escapeHtml(r.student)} (${r.qty}권)</div>
             <div class="req-book">${escapeHtml(r.bookName)}</div>
-            <div class="req-meta">${r.dateStr || ''}${teacherLine}</div>
+            <div class="req-meta">${escapeHtml(getReqDateInfo(r).text)}${teacherLine}</div>
           </div>
           <div class="req-stock-hint">창고 ${stock}권</div>
         </div>
@@ -1578,17 +1726,21 @@
 
   function getTxDispDate(t) {
     const rawNote = t.note || '';
-    const m = rawNote.match(/^\[(\d{1,2}\/\d{1,2})\]\s*/);
-    if (m) return m[1];
-    const s = (t.dateStr || '').trim();
-    const dm = s.match(/^(\d{1,2}\/\d{1,2})/);
-    return dm ? dm[1] : (s || '날짜 미상');
+    const m = rawNote.match(/^\[(\d{1,2})\/(\d{1,2})\]\s*/);
+    const disp = formatDateDisplay(t.dateStr || '');
+    const dm = disp.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) {
+      const y = dm ? dm[1].slice(0, 4) : kstTodayStr().slice(0, 4);
+      return `${y}-${pad2(parseInt(m[1], 10))}-${pad2(parseInt(m[2], 10))}`;
+    }
+    if (dm) return dm[1];
+    return disp || '날짜 미상';
   }
 
   function renderHistory() {
     const container = document.getElementById('tx-list');
     const q = txSearch.trim().toLowerCase();
-    const targetDate = txDate ? formatISODate(txDate) : '';
+    const targetDate = txDate || '';
     const txs = getAllTxs().filter((t) => {
       if (txFilter !== 'all' && t.type !== txFilter) return false;
       if (targetDate && getTxDispDate(t) !== targetDate) return false;
@@ -1719,6 +1871,46 @@
 
   document.getElementById('req-search').addEventListener('input', (e) => {
     reqSearch = e.target.value;
+    renderRequests();
+  });
+
+  function setReqDateChips(activePreset) {
+    document.querySelectorAll('#req-date-chips .chip').forEach((c) => c.classList.toggle('active', c.dataset.rdate === activePreset));
+  }
+
+  document.getElementById('req-date-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rdate]');
+    if (!btn) return;
+    reqDatePreset = btn.dataset.rdate;
+    reqDatePick = '';
+    document.getElementById('req-date-filter').value = '';
+    document.getElementById('req-date-clear').style.display = 'none';
+    setReqDateChips(reqDatePreset);
+    renderRequests();
+  });
+
+  document.getElementById('req-date-filter').addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val) {
+      reqDatePreset = 'custom';
+      reqDatePick = val;
+      setReqDateChips('');
+      document.getElementById('req-date-clear').style.display = '';
+    } else {
+      reqDatePreset = 'all';
+      reqDatePick = '';
+      setReqDateChips('all');
+      document.getElementById('req-date-clear').style.display = 'none';
+    }
+    renderRequests();
+  });
+
+  document.getElementById('req-date-clear').addEventListener('click', () => {
+    reqDatePreset = 'all';
+    reqDatePick = '';
+    document.getElementById('req-date-filter').value = '';
+    document.getElementById('req-date-clear').style.display = 'none';
+    setReqDateChips('all');
     renderRequests();
   });
 
@@ -1854,7 +2046,8 @@
       const key = `req:${ts}_${Math.random().toString(36).slice(2, 6)}`;
       saveReq(key, {
         ts,
-        dateStr: reqDateLabel,
+        dateStr: reqIso || todayISO(),
+        note: reqNote,
         student: name,
         bookId,
         bookName: book ? book.name : bookId,
@@ -2006,6 +2199,8 @@
     document.getElementById('person-label').textContent = '학생 이름 (여러 명은 쉼표로 구분)';
     document.getElementById('modal-person').placeholder = '예: 김민준, 강유하, 박서연';
     document.getElementById('modal-person').value = '';
+    document.getElementById('modal-qty-label').textContent = isOut ? '1인당 수량 (권)' : '입고 수량 (권)';
+    document.getElementById('modal-qty-hint').style.display = isOut ? '' : 'none';
     document.getElementById('modal-qty').value = isOut ? 1 : 5;
     document.getElementById('modal-note').value = '';
 
@@ -2080,7 +2275,7 @@
       }
       setStock(book.id, cur - totalQty);
       names.forEach((name) => {
-        addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person: name, note: rawNote, dateStr: dateLabel });
+        addTx({ type: 'out', bookId: book.id, bookName: book.name, qty, person: name, note: rawNote, dateStr: isoDate || dateLabel });
         postCloud({ action: 'adjust', bookId: book.id, delta: -qty, student: name, note: cloudNote });
       });
       showToast(names.length > 1
@@ -2088,7 +2283,7 @@
         : `${dateLabel} ${book.name} ${qty}권 → ${names[0]} 출고 완료`);
     } else {
       setStock(book.id, cur + qty);
-      addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: '열림프린팅', note: rawNote, dateStr: dateLabel });
+      addTx({ type: 'in', bookId: book.id, bookName: book.name, qty, person: '열림프린팅', note: rawNote, dateStr: isoDate || dateLabel });
       showToast(`${dateLabel} ${book.name} +${qty}권 입고 완료 (열림프린팅)`);
       postCloud({ action: 'adjust', bookId: book.id, delta: qty, student: '열림프린팅', note: cloudNote });
     }
@@ -2097,7 +2292,7 @@
     renderAll();
   });
 
-  document.getElementById('btn-sync').addEventListener('click', () => syncFromCloud(false));
+  document.getElementById('btn-refresh').addEventListener('click', () => syncFromCloud(false));
   window.addEventListener('focus', () => syncFromCloud(true));
   renderAll();
   syncFromCloud(true);
