@@ -889,11 +889,19 @@
     color: #FFFFFF;
   }
 
+  .sum-export-btn.batch-go {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
   @media (hover: hover) {
     .sum-export-btn:hover {
       background: var(--blue-bg);
     }
     .sum-export-btn.primary:hover {
+      background: var(--navy-soft);
+    }
+    .sum-export-btn.batch-go:hover {
       background: var(--navy-soft);
     }
   }
@@ -912,6 +920,9 @@
       min-height: 44px;
       padding: 10px 8px;
       font-size: 13px;
+    }
+    .sum-export-btn.batch-go {
+      grid-column: 1 / -1;
     }
   }
 
@@ -1120,25 +1131,57 @@
   }
 
   .step-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
     cursor: pointer;
     display: grid;
     place-items: center;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  .step-btn:active {
+    transform: scale(0.94);
+  }
+
+  .step-btn.plus {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
   }
 
   .step-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
-    min-width: 24px;
+    min-width: 26px;
     text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .batch-card .stepper {
+      width: 100%;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .batch-card .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 22px;
+    }
+    .batch-card .step-num {
+      flex: 1;
+      min-width: 32px;
+      font-size: 18px;
+    }
   }
 
   /* History Tab */
@@ -1501,12 +1544,12 @@
     </div>
     <div class="filter-bar">
       <div class="chip-row" id="batch-cat-chips">
-        <button class="chip active" data-bcat="all">전체</button>
-        <button class="chip" data-bcat="voc">Vocabulary</button>
-        <button class="chip" data-bcat="rd">Reading</button>
-        <button class="chip" data-bcat="gr">Grammar</button>
-        <button class="chip" data-bcat="wr">Writing</button>
-        <button class="chip" data-bcat="selected">담은 교재만</button>
+        <button class="chip" type="button" data-bcat="selected">🛒 담긴 교재만 보기 (<span id="batch-selected-count">0</span>종)</button>
+        <button class="chip active" type="button" data-bcat="all" id="batch-chip-all">전체 124종 보기</button>
+        <button class="chip" type="button" data-bcat="voc">Vocabulary</button>
+        <button class="chip" type="button" data-bcat="rd">Reading</button>
+        <button class="chip" type="button" data-bcat="gr">Grammar</button>
+        <button class="chip" type="button" data-bcat="wr">Writing</button>
       </div>
     </div>
     <div id="batch-list"></div>
@@ -1915,12 +1958,12 @@
   let armedDelReqKey = null;
 
   let toastTimer = null;
-  function showToast(msg) {
+  function showToast(msg, durationMs) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), durationMs || 2200);
   }
 
   function renderStats() {
@@ -2066,6 +2109,70 @@
     return Array.from(map.values()).sort((a, b) => b.qty - a.qty || a.order - b.order);
   }
 
+  // --- 주문 합계 → 일괄입고로 넘기기 ---
+  function normalizeBookName(name) {
+    return String(name || '').replace(/\s+/g, ' ').trim().toLowerCase().replace(/\s*권$/, '');
+  }
+
+  const BOOK_BY_ID = new Map(BOOKS.map((b) => [b.id, b]));
+  const BOOK_BY_NAME = new Map(BOOKS.map((b) => [normalizeBookName(b.name), b]));
+
+  function findCatalogBook(req) {
+    if (req && req.bookId && BOOK_BY_ID.has(req.bookId)) return BOOK_BY_ID.get(req.bookId);
+    const byName = req ? BOOK_BY_NAME.get(normalizeBookName(req.bookName)) : null;
+    return byName || null;
+  }
+
+  function setBatchCat(next) {
+    batchCat = next;
+    document.querySelectorAll('#batch-cat-chips .chip').forEach((c) => c.classList.toggle('active', c.dataset.bcat === next));
+  }
+
+  function sendSummaryToBatch() {
+    const pending = getFilteredReqs().filter((r) => !r.delivered);
+    if (pending.length === 0) {
+      showToast('일괄입고로 넘길 미지급 신청이 없어요.');
+      return;
+    }
+
+    const totals = new Map();
+    const unmatched = new Set();
+    pending.forEach((r) => {
+      const qty = Number(r.qty) || 0;
+      if (qty <= 0) return;
+      const book = findCatalogBook(r);
+      if (!book) {
+        unmatched.add(String(r.bookName || r.bookId || '이름 없는 교재').trim());
+        return;
+      }
+      totals.set(book.id, (totals.get(book.id) || 0) + qty);
+    });
+
+    if (totals.size === 0) {
+      showToast(`일괄입고로 담을 수 있는 교재가 없어요. (매칭 안 되는 ${unmatched.size}종 제외)`, 3600);
+      return;
+    }
+
+    const alreadyPacked = Object.values(batchCart).reduce((a, b) => a + (Number(b) || 0), 0);
+    if (alreadyPacked > 0) {
+      if (!window.confirm('이미 담긴 수량이 있어요. 현재 합계로 새로 채울까요?')) return;
+    }
+
+    batchCart = {};
+    totals.forEach((qty, id) => { batchCart[id] = qty; });
+    document.getElementById('order-preview-box').style.display = 'none';
+
+    const kinds = totals.size;
+    const totalQty = Array.from(totals.values()).reduce((a, b) => a + b, 0);
+    setBatchCat('selected');
+    switchTab('batch');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    let msg = `${kinds}종 ${totalQty}권을 일괄입고에 담았어요! 여유분을 +1·+2 조정한 뒤 일괄 입고 반영을 누르세요.`;
+    if (unmatched.size > 0) msg = `${kinds}종 ${totalQty}권을 일괄입고에 담았어요! (매칭 안 되는 ${unmatched.size}종은 제외) 여유분을 +1·+2 조정한 뒤 일괄 입고 반영을 누르세요.`;
+    showToast(msg, 4200);
+  }
+
   function groupReqsByDay(list) {
     const dayGroups = new Map();
     list.forEach((r) => {
@@ -2147,6 +2254,7 @@
         </div>
         <button type="button" class="sum-collapse-btn" id="req-summary-toggle" aria-expanded="${!reqSummaryCollapsed}">${reqSummaryCollapsed ? '펼치기 ▼' : '접기 ▲'}</button>
         <div class="sum-export-group" role="group" aria-label="주문 합계 내보내기">
+          <button type="button" class="sum-export-btn batch-go" id="sum-to-batch" title="현재 조건의 미지급 신청을 교재별로 모아 일괄입고 탭에 담습니다">🛒 일괄입고로 넘기기</button>
           <button type="button" class="sum-export-btn" id="sum-export-csv" title="현재 조건의 합계를 엑셀(CSV) 파일로 저장">📥 엑셀 다운로드</button>
           <button type="button" class="sum-export-btn primary" id="sum-print-pdf" title="현재 조건의 합계를 인쇄하거나 PDF로 저장">🖨️ 인쇄 / PDF</button>
         </div>
@@ -2349,6 +2457,11 @@
     const totalCount = Object.values(batchCart).reduce((a, b) => a + b, 0);
     document.getElementById('batch-count-1').textContent = totalCount;
     document.getElementById('batch-count-2').textContent = totalCount;
+    const packedKinds = Object.values(batchCart).filter((q) => q > 0).length;
+    const selCount = document.getElementById('batch-selected-count');
+    if (selCount) selCount.textContent = packedKinds;
+    const allChip = document.getElementById('batch-chip-all');
+    if (allChip) allChip.textContent = `전체 ${BOOKS.length}종 보기`;
 
     const list = BOOKS.filter((b) => {
       if (batchCat === 'selected') return (batchCart[b.id] || 0) > 0;
@@ -2358,7 +2471,9 @@
 
     const container = document.getElementById('batch-list');
     if (list.length === 0) {
-      container.innerHTML = '<div class="empty-state">아직 담은 교재가 없어요. + 버튼으로 수량을 담아 보세요.</div>';
+      container.innerHTML = batchCat === 'selected'
+        ? `<div class="empty-state">아직 담긴 교재가 없어요. 전체 ${BOOKS.length}종 보기에서 교재를 담아 보세요.</div>`
+        : '<div class="empty-state">조건에 맞는 교재가 없어요.</div>';
       return;
     }
 
@@ -2366,7 +2481,7 @@
     list.forEach((b) => {
       const stock = getStock(b.id);
       const qty = batchCart[b.id] || 0;
-      html += `<div class="book-card">
+      html += `<div class="book-card batch-card">
         <div class="book-info">
           <div class="badge-row">
             <span class="grade-badge grade-${b.grade}">${GRADE_LABEL[b.grade]}</span>
@@ -2375,9 +2490,9 @@
           <div class="book-name">${b.name}</div>
         </div>
         <div class="stepper">
-          <button class="step-btn" data-bstep="-1" data-id="${b.id}">−</button>
+          <button class="step-btn minus" type="button" data-bstep="-1" data-id="${b.id}" aria-label="${b.name} 1권 빼기">−</button>
           <span class="step-num">${qty}</span>
-          <button class="step-btn" data-bstep="1" data-id="${b.id}">+</button>
+          <button class="step-btn plus" type="button" data-bstep="1" data-id="${b.id}" aria-label="${b.name} 1권 더하기">+</button>
         </div>
       </div>`;
     });
@@ -2576,6 +2691,10 @@
   });
 
   document.getElementById('req-summary').addEventListener('click', (e) => {
+    if (e.target.closest('#sum-to-batch')) {
+      sendSummaryToBatch();
+      return;
+    }
     if (e.target.closest('#sum-export-csv')) {
       downloadSummaryCsv();
       return;
@@ -2752,8 +2871,7 @@
   document.getElementById('batch-cat-chips').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-bcat]');
     if (!btn) return;
-    batchCat = btn.dataset.bcat;
-    document.querySelectorAll('#batch-cat-chips .chip').forEach((c) => c.classList.toggle('active', c === btn));
+    setBatchCat(btn.dataset.bcat);
     renderBatch();
   });
 
