@@ -853,6 +853,216 @@
     color: var(--text-muted);
   }
 
+  /* Summary export (CSV / Print) */
+  .sum-export-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sum-export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 38px;
+    border: 1px solid var(--navy);
+    background: var(--surface);
+    color: var(--navy);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, transform 0.1s;
+  }
+
+  .sum-export-btn:active {
+    transform: scale(0.97);
+  }
+
+  .sum-export-btn.primary {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  @media (hover: hover) {
+    .sum-export-btn:hover {
+      background: var(--blue-bg);
+    }
+    .sum-export-btn.primary:hover {
+      background: var(--navy-soft);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .sum-head-right {
+      width: 100%;
+    }
+    .sum-export-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      gap: 8px;
+    }
+    .sum-export-btn {
+      min-height: 44px;
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+  }
+
+  /* Print-only summary report */
+  .sum-print-area {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 12mm;
+    }
+
+    html, body {
+      background: #FFFFFF !important;
+    }
+
+    body.printing-summary {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body.printing-summary > .app,
+    body.printing-summary > .modal-backdrop,
+    body.printing-summary > .toast {
+      display: none !important;
+    }
+
+    body.printing-summary > .sum-print-area {
+      display: block !important;
+      color: #000000;
+      font-family: 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+    }
+
+    body.printing-summary > .sum-print-area .print-title {
+      margin: 0 0 2pt;
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #000000;
+    }
+
+    body.printing-summary > .sum-print-area .print-sub {
+      margin: 0 0 8pt;
+      font-size: 10pt;
+      color: #333333;
+    }
+
+    body.printing-summary > .sum-print-area .print-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3pt 14pt;
+      margin: 0 0 8pt;
+      padding: 5pt 8pt;
+      border-top: 2px solid #000000;
+      border-bottom: 1px solid #000000;
+      font-size: 10pt;
+      color: #111111;
+    }
+
+    body.printing-summary > .sum-print-area .print-meta strong {
+      margin-right: 4pt;
+      font-weight: 800;
+      color: #000000;
+    }
+
+    body.printing-summary > .sum-print-area .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.5pt;
+    }
+
+    body.printing-summary > .sum-print-area .print-table th,
+    body.printing-summary > .sum-print-area .print-table td {
+      border: 1px solid #444444;
+      padding: 4pt 6pt;
+      vertical-align: top;
+      text-align: left;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
+    }
+
+    body.printing-summary > .sum-print-area .print-table thead {
+      display: table-header-group;
+    }
+
+    body.printing-summary > .sum-print-area .print-table th {
+      background: #E6E6E6 !important;
+      border-bottom: 2px solid #000000;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    body.printing-summary > .sum-print-area .print-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    body.printing-summary > .sum-print-area .print-table td.c-num {
+      text-align: center;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    body.printing-summary > .sum-print-area .print-table td.c-book {
+      font-weight: 700;
+    }
+
+    body.printing-summary > .sum-print-area .print-table td.c-date {
+      text-align: center;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #F2F2F2 !important;
+    }
+
+    body.printing-summary > .sum-print-area .print-table td.c-names {
+      font-size: 10pt;
+    }
+
+    body.printing-summary > .sum-print-area .print-table tr.print-sub-row td {
+      background: #F7F7F7 !important;
+      font-weight: 700;
+    }
+
+    body.printing-summary > .sum-print-area .print-table tfoot td {
+      background: #E6E6E6 !important;
+      border-top: 2px solid #000000;
+      font-weight: 800;
+    }
+
+    body.printing-summary > .sum-print-area .print-empty {
+      padding: 20pt 0;
+      border: 1px solid #444444;
+      text-align: center;
+      font-size: 11pt;
+      color: #333333;
+    }
+
+    body.printing-summary > .sum-print-area .print-foot {
+      margin-top: 6pt;
+      font-size: 9pt;
+      color: #444444;
+    }
+  }
+
   /* Batch Order / Restock Tab */
   .batch-banner {
     background: var(--surface);
@@ -1319,6 +1529,9 @@
     <div id="tx-list" class="tx-list"></div>
   </section>
 </div>
+
+<!-- Print-only summary report (shown only while body.printing-summary in @media print) -->
+<div id="sum-print-area" class="sum-print-area" aria-hidden="true"></div>
 
 <!-- Single IN/OUT Modal -->
 <div class="modal-backdrop" id="io-modal">
@@ -1853,10 +2066,38 @@
     return Array.from(map.values()).sort((a, b) => b.qty - a.qty || a.order - b.order);
   }
 
-  function summaryItemHtml(g) {
-    const names = Array.from(g.students.entries())
-      .map(([name, qty]) => `${escapeHtml(name)}${qty > 1 ? `(${qty})` : ''}`)
+  function groupReqsByDay(list) {
+    const dayGroups = new Map();
+    list.forEach((r) => {
+      const day = getReqDateInfo(r).day || '날짜 미상';
+      if (!dayGroups.has(day)) dayGroups.set(day, []);
+      dayGroups.get(day).push(r);
+    });
+    return Array.from(dayGroups.keys())
+      .sort((a, b) => {
+        if (a === '날짜 미상') return 1;
+        if (b === '날짜 미상') return -1;
+        return b.localeCompare(a);
+      })
+      .map((day) => ({ day, list: dayGroups.get(day) }));
+  }
+
+  function studentNamesText(g) {
+    return Array.from(g.students.entries())
+      .map(([name, qty]) => (qty > 1 ? `${name}(${qty})` : name))
       .join(', ');
+  }
+
+  function distinctStudentCount(list) {
+    return new Set(list.map((r) => String(r.student || '').trim() || '이름 없음')).size;
+  }
+
+  function reqTotalQty(list) {
+    return list.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
+  }
+
+  function summaryItemHtml(g) {
+    const names = escapeHtml(studentNamesText(g));
     return `<div class="sum-item">
       <div class="sum-item-top">
         <span class="sum-book">${escapeHtml(g.bookName)}</span>
@@ -1869,28 +2110,16 @@
   function renderReqSummary(reqs) {
     const card = document.getElementById('req-summary');
     if (!card) return;
-    const totalQty = reqs.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
+    const totalQty = reqTotalQty(reqs);
     const bookGroups = groupReqsByBook(reqs);
 
     let bodyHtml = '';
     if (reqs.length === 0) {
       bodyHtml = '<div class="sum-empty">선택한 조건에 맞는 주문 내역이 없어요.</div>';
     } else if (reqSummaryMode === 'date') {
-      const dayGroups = new Map();
-      reqs.forEach((r) => {
-        const day = getReqDateInfo(r).day || '날짜 미상';
-        if (!dayGroups.has(day)) dayGroups.set(day, []);
-        dayGroups.get(day).push(r);
-      });
-      const days = Array.from(dayGroups.keys()).sort((a, b) => {
-        if (a === '날짜 미상') return 1;
-        if (b === '날짜 미상') return -1;
-        return b.localeCompare(a);
-      });
-      bodyHtml = days.map((day) => {
-        const list = dayGroups.get(day);
+      bodyHtml = groupReqsByDay(reqs).map(({ day, list }) => {
         const groups = groupReqsByBook(list);
-        const dayTotal = list.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
+        const dayTotal = reqTotalQty(list);
         return `<div class="sum-date-group">
           <div class="sum-date-head">
             <span>📅 ${escapeHtml(day)}</span>
@@ -1917,9 +2146,160 @@
           <button type="button" class="sum-mode-btn ${reqSummaryMode === 'date' ? 'active' : ''}" data-summary-mode="date" aria-pressed="${reqSummaryMode === 'date'}">날짜별 합계</button>
         </div>
         <button type="button" class="sum-collapse-btn" id="req-summary-toggle" aria-expanded="${!reqSummaryCollapsed}">${reqSummaryCollapsed ? '펼치기 ▼' : '접기 ▲'}</button>
+        <div class="sum-export-group" role="group" aria-label="주문 합계 내보내기">
+          <button type="button" class="sum-export-btn" id="sum-export-csv" title="현재 조건의 합계를 엑셀(CSV) 파일로 저장">📥 엑셀 다운로드</button>
+          <button type="button" class="sum-export-btn primary" id="sum-print-pdf" title="현재 조건의 합계를 인쇄하거나 PDF로 저장">🖨️ 인쇄 / PDF</button>
+        </div>
       </div>
     </div>
     <div class="sum-body"${reqSummaryCollapsed ? ' style="display:none;"' : ''}>${bodyHtml}</div>`;
+  }
+
+  const REQ_FILTER_LABELS = { open: '처리중', unbilled: '미청구만', unordered: '미발주만', done: '지급완료', all: '전체' };
+  const REQ_DATE_LABELS = { all: '전체 기간', today: '오늘', thisweek: '이번 주', lastweek: '지난주' };
+
+  function summaryModeLabel(mode) {
+    return mode === 'date' ? '날짜별 합계' : '전체 교재별';
+  }
+
+  function reqDatePeriodLabel() {
+    if (reqDatePreset === 'custom') return reqDatePick || '날짜 선택';
+    return REQ_DATE_LABELS[reqDatePreset] || '전체 기간';
+  }
+
+  function summaryCriteria() {
+    const criteria = [
+      { label: '보기', value: summaryModeLabel(reqSummaryMode) },
+      { label: '상태', value: REQ_FILTER_LABELS[reqFilter] || reqFilter },
+      { label: '기간', value: reqDatePeriodLabel() }
+    ];
+    const q = reqSearch.trim();
+    if (q) criteria.push({ label: '검색어', value: q });
+    return criteria;
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  function buildSummaryCsv(reqs) {
+    const rows = [];
+    const totalQty = reqTotalQty(reqs);
+    if (reqSummaryMode === 'date') {
+      rows.push(['신청일', '교재명', '수량(권)', '학생 명단']);
+      groupReqsByDay(reqs).forEach(({ day, list }) => {
+        groupReqsByBook(list).forEach((g) => {
+          rows.push([day, g.bookName, g.qty, studentNamesText(g)]);
+        });
+        rows.push([day, '소계', reqTotalQty(list), '']);
+      });
+      rows.push(['전체 합계', '', totalQty, '']);
+    } else {
+      rows.push(['교재명', '총 수량(권)', '학생 수(명)', '학생 명단']);
+      groupReqsByBook(reqs).forEach((g) => {
+        rows.push([g.bookName, g.qty, g.students.size, studentNamesText(g)]);
+      });
+      rows.push(['합계', totalQty, distinctStudentCount(reqs), '']);
+    }
+    return rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+  }
+
+  function summaryFileName(ext) {
+    const modeLabel = reqSummaryMode === 'date' ? '날짜별주문합계' : '교재별주문합계';
+    return `보스조슈아영어_${modeLabel}_${kstTodayStr()}.${ext}`;
+  }
+
+  function downloadSummaryCsv() {
+    const reqs = getFilteredReqs();
+    if (!reqs.length) {
+      showToast('내보낼 주문 합계가 없어요.');
+      return;
+    }
+    const csv = '\uFEFF' + buildSummaryCsv(reqs);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = summaryFileName('csv');
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`${summaryFileName('csv')} 파일로 저장했어요.`);
+  }
+
+  function kstStamp() {
+    const p = kstParts(new Date());
+    return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+  }
+
+  function buildPrintSummaryHtml(reqs) {
+    const totalQty = reqTotalQty(reqs);
+    const bookGroups = groupReqsByBook(reqs);
+    const studentCount = distinctStudentCount(reqs);
+
+    const metaItems = summaryCriteria()
+      .map((c) => `<div><strong>${escapeHtml(c.label)}</strong>${escapeHtml(c.value)}</div>`);
+    metaItems.push(`<div><strong>출력 일시</strong>${escapeHtml(kstStamp())}</div>`);
+    metaItems.push(`<div><strong>합계</strong>총 ${bookGroups.length}종 · ${totalQty}권 · ${studentCount}명</div>`);
+
+    let tableHtml = '';
+    if (!reqs.length) {
+      tableHtml = '<div class="print-empty">선택한 조건에 맞는 주문 내역이 없어요.</div>';
+    } else if (reqSummaryMode === 'date') {
+      const rowsHtml = groupReqsByDay(reqs).map(({ day, list }) => {
+        const groups = groupReqsByBook(list);
+        const bookRows = groups.map((g, i) => `<tr>${i === 0 ? `<td class="c-date" rowspan="${groups.length + 1}">${escapeHtml(day)}</td>` : ''}<td class="c-book">${escapeHtml(g.bookName)}</td><td class="c-num">${g.qty}</td><td class="c-names">${escapeHtml(studentNamesText(g))}</td></tr>`).join('');
+        return `${bookRows}<tr class="print-sub-row"><td>소계</td><td class="c-num">${reqTotalQty(list)}</td><td></td></tr>`;
+      }).join('');
+      tableHtml = `<table class="print-table">
+        <colgroup><col style="width:14%"><col style="width:26%"><col style="width:12%"><col style="width:48%"></colgroup>
+        <thead><tr><th>신청일</th><th>교재명</th><th>수량(권)</th><th>학생 명단</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot><tr><td colspan="2">전체 합계</td><td class="c-num">${totalQty}</td><td></td></tr></tfoot>
+      </table>`;
+    } else {
+      const rowsHtml = bookGroups.map((g) => `<tr><td class="c-book">${escapeHtml(g.bookName)}</td><td class="c-num">${g.qty}</td><td class="c-num">${g.students.size}</td><td class="c-names">${escapeHtml(studentNamesText(g))}</td></tr>`).join('');
+      tableHtml = `<table class="print-table">
+        <colgroup><col style="width:28%"><col style="width:14%"><col style="width:14%"><col style="width:44%"></colgroup>
+        <thead><tr><th>교재명</th><th>총 수량(권)</th><th>학생 수(명)</th><th>학생 명단</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot><tr><td>합계</td><td class="c-num">${totalQty}</td><td class="c-num">${studentCount}</td><td></td></tr></tfoot>
+      </table>`;
+    }
+
+    return `<div class="print-head">
+        <div class="print-title">보스조슈아영어 교재별 주문 합계</div>
+        <div class="print-sub">신청·발주 탭 · 교재별 주문 합계</div>
+      </div>
+      <div class="print-meta">${metaItems.join('')}</div>
+      ${tableHtml}
+      <div class="print-foot">* 학생 명단의 괄호 숫자는 그 학생의 신청 권수(2권 이상)입니다. · 보스조슈아영어 교재 주문·재고관리 앱</div>`;
+  }
+
+  function printReqSummary() {
+    const reqs = getFilteredReqs();
+    if (!reqs.length) {
+      showToast('출력할 주문 합계가 없어요.');
+      return;
+    }
+    const area = document.getElementById('sum-print-area');
+    area.innerHTML = buildPrintSummaryHtml(reqs);
+    document.body.classList.add('printing-summary');
+    let cleanupTimer = null;
+    const cleanup = () => {
+      if (cleanupTimer) {
+        clearTimeout(cleanupTimer);
+        cleanupTimer = null;
+      }
+      window.removeEventListener('afterprint', cleanup);
+      document.body.classList.remove('printing-summary');
+    };
+    window.addEventListener('afterprint', cleanup);
+    cleanupTimer = setTimeout(cleanup, 30000);
+    window.print();
   }
 
   function renderRequests() {
@@ -2196,6 +2576,14 @@
   });
 
   document.getElementById('req-summary').addEventListener('click', (e) => {
+    if (e.target.closest('#sum-export-csv')) {
+      downloadSummaryCsv();
+      return;
+    }
+    if (e.target.closest('#sum-print-pdf')) {
+      printReqSummary();
+      return;
+    }
     const modeBtn = e.target.closest('[data-summary-mode]');
     if (modeBtn) {
       if (reqSummaryMode !== modeBtn.dataset.summaryMode) {
